@@ -24,7 +24,8 @@ module GolfClubFitting
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # l 헬퍼 표시 시간을 한국시간으로 — 기본 UTC는 사용자 시간대와 불일치(사용자 보고 버그)
+    config.time_zone = "Seoul"
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

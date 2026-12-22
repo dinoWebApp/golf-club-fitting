@@ -23,7 +23,8 @@
           <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
             <div class="flex items-center justify-between gap-3">
               <p class="min-w-0 truncate text-sm font-semibold text-stone-900">
-                <%= l(session.created_at, format: :long) %>
+                <%= session.golfer_name.presence || "이름 미입력" %>
+                <span class="font-normal text-stone-500">· <%= l(session.created_at, format: :long) %></span>
               </p>
               <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold <%= status_badge_class(session.status) %>">
                 <%= FittingSession::STATUSES[session.status.to_sym] %>

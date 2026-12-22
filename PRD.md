@@ -60,7 +60,7 @@ Model 계층          External: ZAI Chat Completions API
 | 테이블 | 컬럼 | 비고 |
 |---|---|---|
 | `users` | `email:string`(unique), `password_digest:string` | 관리자 1행 보장(AUTH-002). `has_secure_password` |
-| `fitting_sessions` | `height_cm:integer`, `weight_kg:integer`, `age:integer`, `golf_experience_years:decimal(4,1)`, `handicap:decimal(4,1)`, `ball_flight:string`, `driver_head_speed_mph:decimal(4,1)`, `status:string`, `ai_model:string`, `error_message:text(null)` | status: pending/completed/failed |
+| `fitting_sessions` | `golfer_name:string`, `height_cm:integer`, `weight_kg:integer`, `age:integer`, `golf_experience_years:decimal(4,1)`, `handicap:decimal(4,1)`, `ball_flight:string`, `driver_head_speed_mph:decimal(4,1)`, `status:string`, `ai_model:string`, `error_message:text(null)` | status: pending/completed/failed. `golfer_name`: 피팅 대상자 이름(2026-12-22 사용자 요구 신설 — 목록·상세 식별용, AI 프롬프트 미포함) |
 | `club_fittings` | `fitting_session:references`, `club_type:string`, `brand:string`, `club_model_name:string`, `specs:json`, `reason:text`, `position:integer` | 세션 1건당 정확히 6행(FIT-001). position 1~6 표시 순서. `club_model_name`은 Rails `ActiveModel#model_name` 예약 충돌로 `model_name`에서 변경(2026-12-22) — AI 응답 JSON의 `model_name`(§6)을 서비스가 매핑 |
 
 ### 3.2 관계
@@ -90,7 +90,7 @@ Model 계층          External: ZAI Chat Completions API
 | Method | Path | 설명 |
 |---|---|---|
 | GET | `/` (root) | 대시보드: 피팅 세션 목록(최신순) + "새 피팅" 진입 버튼 |
-| GET | `/fittings/new` | 입력 폼 — 7개 필드(3장 INPUT-001~008) |
+| GET | `/fittings/new` | 입력 폼 — 이름(피팅 대상자) 포함 8개 필드(3장 INPUT-001~009) |
 | POST | `/fittings` | 세션 생성(pending) → `Fittings::GenerateService` 동기 실행 → completed면 `/fittings/:id` 리다이렉트, failed면 세션 상세에 에러 안내(AI-003) |
 | GET | `/fittings/:id` | 상세: 입력값 요약 + 6종 클럽 피팅 카드. failed 상태면 error_message 표시 + 재시도 안내 |
 | DELETE | `/fittings/:id` | 세션 삭제(관련 결과 함께) → `/` 리다이렉트 |
@@ -112,9 +112,9 @@ Model 계층          External: ZAI Chat Completions API
 | 화면 | 구성 요건 |
 |---|---|
 | 로그인 | 중앙 정렬 카드 1개(이메일·비밀번호·로그인 버튼). 에러 메시지 인라인 표시 |
-| 피팅 입력 (`/fittings/new`) | 단일 페이지 폼 — 신체 정보(키·몸무게·나이) / 골프 정보(구력·G핸디·구질·헤드스피드) 섹션 구분. 각 필드에 단위·범위 힌트. 구질은 셀렉트. 제출 시 전체 화면 로딩 오버레이(AI-003 대기) |
+| 피팅 입력 (`/fittings/new`) | 단일 페이지 폼 — 피팅 대상자 이름(최상단) / 신체 정보(키·몸무게·나이) / 골프 정보(구력·G핸디·구질·헤드스피드) 섹션 구분. 각 필드에 단위·범위 힌트. 구질은 셀렉트. 제출 시 전체 화면 로딩 오버레이(AI-003 대기) |
 | 결과 상세 (`/fittings/:id`) | 상단 입력값 요약 배지, 6개 클럽 섹션(드라이버→우드→유틸리티→아이언→웨지→퍼터 순, FIT-003). 각 카드: 클럽 타입 배지 / 브랜드·모델명 / 주요 스펙 표(로프트·샤프트·플렉스·길이 등) / **피팅 근거**(입력값 인용 서술, FIT-002) |
-| 세션 목록 (`/`) | 최신순 카드/테이블 — 생성일시·입력 요약·상태 배지(completed/failed). 행 클릭 시 상세. 삭제 버튼(확인 대화상자) |
+| 세션 목록 (`/`) | 최신순 카드/테이블 — 대상자 이름·생성일시·입력 요약·상태 배지(completed/failed). 행 클릭 시 상세. 삭제 버튼(확인 대화상자) |
 
 - **UI-001**: 화면 구현 전 `uibowl` MCP로 유사 서비스(스포츠/피팅/폼·결제 완료형 화면)의 검증된 UI 패턴을 조회·참조한다. 세련된 톤(골프 프리미엄 브랜드 무드 — 딥그린/화이트/골드 포인트 계열) 유지.
 - **UI-002**: Tailwind 유틸리티 기반 스타일링, Turbo Frame/Stream으로 목록·상태 갱신, Stimulus로 로딩 오버레이·폼 힌트 제어.
@@ -181,6 +181,7 @@ admin:
 - **INPUT-006**: G핸디 `-5.0~40.0`.
 - **INPUT-007**: 구질 — enum 한정(9장): 슬라이스/훅/페이드/드로우/스트레이트.
 - **INPUT-008**: 드라이버 헤드 스피드 `50~150 mph` (0.1 단위 허용).
+- **INPUT-009**: 피팅 대상자 이름 필수, `1~20자`, 앞뒤 공백 제거. 목록·상세 식별용이며 **AI 프롬프트에는 포함하지 않는다**(개인정보 최소화).
 
 ### 7.3 FIT — 피팅 결과
 

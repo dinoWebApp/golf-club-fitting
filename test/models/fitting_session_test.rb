@@ -4,6 +4,7 @@ class FittingSessionTest < ActiveSupport::TestCase
   # INPUT-001~008 모두 통과하는 정상 입력 세트
   def valid_attributes
     {
+      golfer_name: "홍길동",
       height_cm: 175, weight_kg: 75, age: 35,
       golf_experience_years: "3.5", handicap: "18.0",
       ball_flight: "slice", driver_head_speed_mph: "95.0"
@@ -139,6 +140,36 @@ class FittingSessionTest < ActiveSupport::TestCase
     session = FittingSession.new(valid_attributes.merge(driver_head_speed_mph: "100.099"))
     assert_equal BigDecimal("100.1"), session.driver_head_speed_mph
     assert session.valid?
+  end
+
+  # INPUT-009: 이름 — 필수(strip 후) + 최대 20자 + normalizes strip 저장
+  test "golfer_name blank or whitespace-only fails with presence message" do
+    [ nil, "", "   " ].each do |v|
+      session = FittingSession.new(valid_attributes.merge(golfer_name: v))
+      assert_not session.valid?, "이름 #{v.inspect}는 거부되어야 한다"
+      # i18n attributes 키가 있어도 errors[:attr]는 메시지 본문만 반환한다
+      assert_includes session.errors[:golfer_name], "필수 입력입니다"
+    end
+  end
+
+  test "golfer_name length boundary 20 passes and 21 fails" do
+    assert FittingSession.new(valid_attributes.merge(golfer_name: "가" * 20)).valid?
+
+    session = FittingSession.new(valid_attributes.merge(golfer_name: "가" * 21))
+    assert_not session.valid?
+    assert_includes session.errors[:golfer_name], "이름은 20자 이하로 입력해 주세요"
+  end
+
+  test "golfer_name is stripped on save via normalizes" do
+    session = FittingSession.create!(valid_attributes.merge(golfer_name: "  홍길동  "))
+    assert_equal "홍길동", session.reload.golfer_name
+  end
+
+  test "golfer_name with surrounding spaces under 20 chars after strip passes" do
+    # raw 22자(공백 1+이름 20+공백 1) → strip 후 20자
+    session = FittingSession.new(valid_attributes.merge(golfer_name: " #{'가' * 20} "))
+    assert session.valid?
+    assert_equal "가" * 20, session.golfer_name
   end
 
   # status 기본값 / null 허용 컬럼

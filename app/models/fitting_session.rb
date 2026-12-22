@@ -5,6 +5,9 @@ class FittingSession < ApplicationRecord
 
   has_many :club_fittings, dependent: :destroy
 
+  # INPUT-009 — 목록·상세에서 피팅 대상자 식별용. 앞뒤 공백 제거로 실수 입력 정규화
+  normalizes :golfer_name, with: ->(name) { name.to_s.strip }
+  validates :golfer_name, presence: true, length: { maximum: 20, message: "이름은 20자 이하로 입력해 주세요" }
   validates :height_cm, :weight_kg, :age,
             :golf_experience_years, :handicap, :ball_flight,
             :driver_head_speed_mph, presence: true # INPUT-001

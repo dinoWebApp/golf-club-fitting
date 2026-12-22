@@ -25,9 +25,10 @@ module FittingsHelper
                 class: "mt-1 text-xs font-medium text-rose-600", role: "alert"
   end
 
-  # 상세 상단 입력 요약 배지 7개 — FIT-004 재열람 대비 입력값 인용
+  # 상세 상단 입력 요약 배지 — FIT-004 재열람 대비 입력값 인용. 첫 배지는 피팅 대상자 이름(INPUT-009)
   def summary_items(session)
     [
+      session.golfer_name.presence || "이름 미입력",
       "키 #{session.height_cm}cm",
       "몸무게 #{session.weight_kg}kg",
       "나이 #{session.age}세",

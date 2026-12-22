@@ -23,7 +23,7 @@ class FittingFlowTest < ActionDispatch::IntegrationTest
     get new_fitting_path
     assert_redirected_to login_path
 
-    post fittings_path, params: { fitting: {} }
+    post fittings_path, params: { fitting_session: {} }
     assert_redirected_to login_path
 
     get fitting_path(1)
@@ -40,7 +40,7 @@ class FittingFlowTest < ActionDispatch::IntegrationTest
 
   test "case13: valid input with successful service redirects to show with notice" do
     stub_generate_service(->(session) { session.update!(status: :completed); :success }) do
-      post fittings_path, params: { fitting: valid_params }
+      post fittings_path, params: { fitting_session: valid_params }
     end
 
     session = FittingSession.last
@@ -57,7 +57,7 @@ class FittingFlowTest < ActionDispatch::IntegrationTest
       session.update!(status: :failed, error_message: "AI 서버에 연결할 수 없습니다. 다시 시도해 주세요")
       :failure
     }) do
-      post fittings_path, params: { fitting: valid_params }
+      post fittings_path, params: { fitting_session: valid_params }
     end
 
     session = FittingSession.last
@@ -70,7 +70,7 @@ class FittingFlowTest < ActionDispatch::IntegrationTest
   end
 
   test "case15: invalid input renders 422 with per-field errors" do
-    post fittings_path, params: { fitting: valid_params.merge(height_cm: 100, handicap: "", weight_kg: nil) }
+    post fittings_path, params: { fitting_session: valid_params.merge(height_cm: 100, handicap: "", weight_kg: nil) }
 
     assert_response :unprocessable_content
     assert_includes response.body, "입력값을 확인해 주세요"
@@ -137,10 +137,37 @@ class FittingFlowTest < ActionDispatch::IntegrationTest
     assert_includes form_match[1], 'data-loading-overlay-target="overlay"'
   end
 
+  # INPUT-009 통합 — 이름 표시/검증/누락
+  test "case18: creation with name shows golfer_name as first badge on show input summary" do
+    stub_generate_service(->(session) { session.update!(status: :completed); :success }) do
+      post fittings_path, params: { fitting_session: valid_params }
+    end
+
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "테스트유저"
+  end
+
+  test "case19: index lists sessions with golfer_name as row title" do
+    FittingSession.create!(valid_params.merge(status: :completed))
+
+    get root_path
+    assert_response :success
+    assert_includes response.body, "테스트유저"
+  end
+
+  test "case20: missing golfer_name renders 422 with field error" do
+    post fittings_path, params: { fitting_session: valid_params.merge(golfer_name: "") }
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "필수 입력입니다"
+  end
+
   private
 
   def valid_params
     {
+      golfer_name: "테스트유저",
       height_cm: 175, weight_kg: 80, age: 35, golf_experience_years: "3.0",
       handicap: "18.5", ball_flight: "slice", driver_head_speed_mph: "95.0"
     }

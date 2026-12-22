@@ -64,3 +64,26 @@
 | 스펙 변경 | ZAI 타임아웃 60→120초 (PRD §6·§9 현행화, 60.0초 ReadTimeout 실측) | 완료 — 이후 아래 근본 원인으로 120초는 여유 마진으로 유지 |
 | Fast 2 | `lib/zai/client.rb` — `thinking.value: low`는 유효하지 않은 필드로 무시되어 effort 기본값 **max**(심층)로 동작(60~170초 생성). ZAI 공식 문서 확인: 최상위 `reasoning_effort: "low"`가 올바른 형식(AI-001 low 실현). 사용자 지적("low면 바로 나와야 정상")으로 수정 | 완료 — **실호출 성공: 37.0초, completed, 6행**(스펙·근거 저장 확인), 테스트 60건 회귀 없음, 실패 스모크 세션 정리 |
 | 기록 | 성공 세션 1건(id=14)은 실사용 데이터로 유지. 커밋 미완료(사용자 요청 대기) | — |
+
+---
+
+## 작업 4.5: 사용자 보고 3건 Fast 수정 (파라미터 키·시간대·오버레이 문구)
+
+| 건 | 내용 | 결과 |
+|---|---|---|
+| Fast 3 | `fittings_controller.rb` params.expect 키 `fitting`→`fitting_session`(form_with 실제 인코딩 키 — 브라우저 제출이 400 ParameterMissing이던 실측 버그), `config/application.rb` `time_zone="Seoul"`, 오버레이 문구 실측 반영. 통합 테스트 파라미터 키 4건 정합 | 완료 — 실 폼 인코딩(fitting_session[...])으로 HTTP end-to-end 성공(302→completed, 6행), 60건 green, rubocop 0. 검증 세션 정리, id=14 유지. 사용자 서버 재시작 시 time_zone 적용 안내 |
+
+---
+
+## 작업 5: 피팅 대상자 이름 입력 (golfer_name) — 절약 모드(lite)
+
+산출물 위치: `_workspace/golfer-name/`. 승인 완료(2026-12-22), Phase 2 완료 — PRD §3.1/§4.1/§5/§7.2(INPUT-009 신설)·AGENTS.md 구현 전 반영 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | 마이그레이션(nullable golfer_name) + INPUT-009(presence·20자·strip) + 컨트롤러·뷰 3종·helper·ko.yml 라벨 | 완료 — 마이그레이션 up, rubocop 0. **테스트 60건 중 10 failures+23 errors는 valid_params·fixture에 golfer_name 누락이 단일 원인**(테스트 갱신은 Phase 7 몫 — 소스 약화 없음) (03_implementation.md) |
+| 4 | 오케스트레이터 | rubocop 기계적 검증 | 통과 — 45 files, 0 offenses |
+| 5 | golf-club-fitting-reviewer-lite | diff + PRD 지정 행 + runner 실측 + 이질적 실패 분류 | **CHANGES_REQUESTED** — WARNING 1건(인트로 문구 "7가지"→8필드 불일치)만. 9항목 전부 PASS: INPUT-009 경계 실측(nil/공백/20·21자), 프라이버시 하드룰(generate_service에 golfer_name 전무 — grep 실증), 예상 실패 33건 단일 원인 실증, 라벨 스코프 한정 (05_review.md) |
+| 6 | golf-club-fitting-developer-lite (재호출) | 인트로 문구 1줄 수정 ("7가지"→"8가지") | 완료 — rubocop 0 유지, 예상 실패 33건 변화 없음 (03_implementation.md "Phase 6 반영") |
+| 7 | golf-club-fitting-tester-lite | 테스트 갱신(valid_params·fixtures·create! 헬퍼에 golfer_name) + INPUT-009 4건 + 통합 3건 + 프라이버시 회귀 1건 신규 | **PASS** — **68 runs / 417 assertions / 0 failures**(기존 33건 전부 해소), rubocop 0 offenses, 소스 1줄 미수정. 코드 버그 0건 (07_test_report.md) |
+| 8 | 오케스트레이터 | 웹 부팅 + 헬스체크 | 성공 — /up 200, /login 200, WARN/ERROR 0건 (08_run_report.md) |

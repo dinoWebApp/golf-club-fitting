@@ -3,6 +3,7 @@ require "test_helper"
 class ClubFittingTest < ActiveSupport::TestCase
   setup do
     @session = FittingSession.create!(
+      golfer_name: "홍길동",
       height_cm: 175, weight_kg: 75, age: 35,
       golf_experience_years: "3.5", handicap: "18.0",
       ball_flight: "slice", driver_head_speed_mph: "95.0"
@@ -88,6 +89,7 @@ class ClubFittingTest < ActiveSupport::TestCase
     ClubFitting.create!(valid_attributes)
 
     other_session = FittingSession.create!(
+      golfer_name: "이순신",
       height_cm: 180, weight_kg: 80, age: 40,
       golf_experience_years: "10.0", handicap: "5.0",
       ball_flight: "fade", driver_head_speed_mph: "100.0"

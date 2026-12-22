@@ -1,12 +1,13 @@
 {
   "project": "golf-club-fitting",
-  "updatedAt": "2026-12-22T17:00:00+09:00",
+  "updatedAt": "2026-12-22T18:25:00+09:00",
   "currentPhase": "idle",
   "pipeline": null,
   "task": null,
   "parallelTasks": [],
   "history": [
-    "2026-12-22 하네스 최초 구성 + AUTH/피팅모델/AI·FIT·테스트 3개 파이프라인 완주 (커밋 a28930b 푸시)",
-    "2026-12-22 사용자 credentials 설정 → seed·로그인 성공 → 실호출 스모크로 버그 2건 발견·수정: ① messages 래핑(문자열 배열→400) ② thinking effort 파라미터(thinking.value 무시→기본 max로 60~170초 생성, ZAI 공식 형식 reasoning_effort: low로 수정) — 수정 후 실호출 성공(37초, 6행), 타임아웃은 120초로 PRD 현행화. 커밋 미완료(요청 대기)"
+    "2026-12-22 하네스 최초 구성 + AUTH/피팅모델/AI·FIT·테스트 3개 파이프라인 완주 + 실호출 검증 버그 2건 수정 (커밋 098cbd0)",
+    "2026-12-22 사용자 보고 3건 Fast 수정(파라미터 키·time_zone·오버레이 문구) — 실 폼 인코딩 e2e 성공",
+    "2026-12-22 이름 입력(golfer_name, INPUT-009) Full(절약 모드) 완주 — 리뷰 WARNING 1건 수정, 테스트 68건 green, 프라이버시 회귀 테스트 포함. 커밋 미완료(요청 대기)"
   ]
 }

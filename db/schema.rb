@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_000004) do
   create_table "club_fittings", force: :cascade do |t|
     t.integer "fitting_session_id", null: false
     t.string "club_type", null: false
@@ -38,6 +38,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
     t.text "error_message"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "golfer_name"
   end
 
   create_table "users", force: :cascade do |t|

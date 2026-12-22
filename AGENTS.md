@@ -64,7 +64,7 @@ app/javascript/controllers Stimulus (로딩 오버레이, 폼 힌트)
 | AUTH-001 | 비인증 접근 전면 차단 → `/login` 리다이렉트 |
 | AUTH-002 | 관리자 계정 1개만 (회원가입 없음) |
 | AUTH-003 | 비밀번호 bcrypt 해시만 / 평문·키 평문 기록 금지 |
-| INPUT-001~008 | 7개 입력 필수 + 범위 검증 (키 130~220, 몸무게 30~180, 나이 10~100, 구력 0~50년, G핸디 -5.0~40.0, 구질 enum, 헤드스피드 50~150mph) |
+| INPUT-001~009 | 이름(피팅 대상자, 1~20자) + 7개 입력 필수 + 범위 검증 (키 130~220, 몸무게 30~180, 나이 10~100, 구력 0~50년, G핸디 -5.0~40.0, 구질 enum, 헤드스피드 50~150mph). 이름은 AI 프롬프트 미포함 |
 | FIT-001 | 6종 클럽 모두 포함 — 하나라도 누락 시 세션 실패 |
 | FIT-002 | 브랜드·모델·상세 스펙 + **피팅 근거 서술 필수** |
 | FIT-003 | 표시 순서 드라이버→우드→유틸→아이언→웨지→퍼터 고정 |
@@ -115,7 +115,8 @@ app/javascript/controllers Stimulus (로딩 오버레이, 폼 힌트)
 - [x] FittingSession/ClubFitting 모델 + 마이그레이션 (INPUT 검증 포함) — 2026-12-22 Full(절약 모드) 완주. `club_fittings.club_model_name`(Rails model_name 충돌로 PRD 현행화), 복합 유니크 [session, position]
 - [x] ZAI 클라이언트 + Fittings::GenerateService (AI 도메인) — 2026-12-22 완주. `lib/zai/client.rb`(상수·credentials·Net::HTTP), ERR-AI-001~004 매핑, 1회 재시도, `app/services/fitting/`+`Fittings::` 네임스페이스는 Zeitwerk 인플렉터로 공존
 - [x] 피팅 입력 폼 → 결과 상세 → 세션 목록 화면 (FIT/UI 도메인, uibowl 참조) — 2026-12-22 완주. root→fittings#index(대시보드 스텁 삭제), Stimulus 로딩 오버레이, `default_locale=:ko`+ko.yml
-- [x] 테스트 보강 (모델/서비스/요청) — 2026-12-22 완주. 전체 60건(모델 22+서비스 10+통합 17+AUTH/seeds) green
+- [x] 테스트 보강 (모델/서비스/요청) — 2026-12-22 완주. 전체 68건(모델+서비스+통합+AUTH/seeds, INPUT-009·프라이버시 회귀 포함) green
+- [x] 피팅 대상자 이름 입력 (golfer_name, INPUT-009) — 2026-12-22 Full(절약 모드) 완주. nullable 컬럼+presence·20자·strip, 목록·상세 표시, AI 프롬프트 미포함(프라이버시 회귀 테스트)
 
 ## 문서 현행화 규칙
 

@@ -153,10 +153,21 @@ module Fitting
       assert_nil @session.ai_model
     end
 
+    test "case11b: prompt does not include golfer_name (privacy)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      user_msg = service.send(:user_message)
+
+      refute_includes system_msg, "김철수"
+      refute_includes user_msg, "김철수"
+    end
+
     private
 
     def valid_attributes
       {
+        golfer_name: "김철수",
         height_cm: 175, weight_kg: 80, age: 35, golf_experience_years: 3,
         handicap: 18.5, ball_flight: "slice", driver_head_speed_mph: 95.0
       }

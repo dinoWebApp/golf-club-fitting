@@ -8,6 +8,9 @@ ko:
       models:
         fitting_session:
           blank: "필수 입력입니다"
+    attributes:
+      fitting_session:
+        golfer_name: "이름"
   date:
     formats:
       long: "%Y년 %m월 %d일 (%a)"
