@@ -1,0 +1,9 @@
+# 테스트 전용 자체 비밀번호 — 실 credentials 값을 절대 사용하지 않는다(AUTH-003)
+admin:
+  email: admin@example.com
+  password_digest: <%= BCrypt::Password.create('admin-password-123', cost: BCrypt::Engine::MIN_COST) %>
+
+# normalizes 저장값(lowercase) 기준 행 — 변형 이메일 로그인 검증용
+normalized:
+  email: test@example.com
+  password_digest: <%= BCrypt::Password.create('normalized-password-123', cost: BCrypt::Engine::MIN_COST) %>

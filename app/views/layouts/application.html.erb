@@ -23,8 +23,23 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+  <%# 로그인(딥그린 풀블리드)과 대시보드(밝은 배경)가 하나의 레이아웃을 공유하도록
+      배경색만 화면이 위임한다 %>
+  <body class="<%= yield(:body_class).presence || "bg-stone-50 text-stone-900" %> flex min-h-dvh flex-col antialiased">
+    <%# notice·alert는 공용 배너가 기본 표시다(redirect_to …, alert: 유실 방지) —
+        로그인 화면만 카드 내부 인라인 표시(PR §5)를 위해 배너를 opt-out한다 %>
+    <% if notice %>
+      <div class="bg-emerald-800 px-4 py-2.5 text-center text-sm text-emerald-50">
+        <%= notice %>
+      </div>
+    <% end %>
+    <% if alert && !content_for?(:hide_flash_banner) %>
+      <div class="bg-rose-700 px-4 py-2.5 text-center text-sm text-rose-50">
+        <%= alert %>
+      </div>
+    <% end %>
+
+    <main class="flex flex-1 flex-col">
       <%= yield %>
     </main>
   </body>
