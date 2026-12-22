@@ -52,6 +52,7 @@ bundle exec brakeman               # 보안 정적분석
 app/controllers   SessionsController, FittingsController (얇은 액션, before_action 인증)
 app/models        User(has_secure_password), FittingSession(입력 검증), ClubFitting
 app/services/fitting/generate_service.rb   AI 호출→파싱→6행 트랜잭션 저장
+app/jobs/fitting_generation_job.rb         AI 생성 백그라운드 실행 (Solid Queue — POST는 예약만 하고 즉시 응답)
 lib/zai/client.rb                          ZAI HTTP 클라이언트 (키·모델 상수)
 app/views         ERB + Tailwind + Turbo Frame/Stream
 app/javascript/controllers Stimulus (로딩 오버레이, 폼 힌트)

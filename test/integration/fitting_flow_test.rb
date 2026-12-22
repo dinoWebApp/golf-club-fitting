@@ -38,35 +38,38 @@ class FittingFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "case13: valid input with successful service redirects to show with notice" do
-    stub_generate_service(->(session) { session.update!(status: :completed); :success }) do
+  # 비동기 전환(PRD §4.2) — create는 pending 저장 후 잡 예약만 하고 즉시 리다이렉트.
+  # 테스트 환경의 Active Job 테스트 어댑터가 perform_later를 큐잉만 하므로 서비스 실호출 없음.
+  test "case13: valid input enqueues generation job and redirects to show with pending notice" do
+    assert_enqueued_with(job: FittingGenerationJob) do
       post fittings_path, params: { fitting_session: valid_params }
     end
 
     session = FittingSession.last
     assert_not_nil session
+    assert_equal "pending", session.status
     assert_redirected_to fitting_path(session)
     follow_redirect!
     assert_response :success
-    assert_equal "피팅이 완료되었습니다.", flash[:notice]
+    assert_equal "AI 피팅 생성을 시작했습니다.", flash[:notice]
     assert_includes response.body, "피팅 결과"
   end
 
-  test "case14: failed service redirects to show showing stored error_message" do
-    stub_generate_service(->(session) {
-      session.update!(status: :failed, error_message: "AI 서버에 연결할 수 없습니다. 다시 시도해 주세요")
-      :failure
-    }) do
+  test "case14: pending show renders spinner screen without calling the service" do
+    # 서비스가 호출되면 테스트를 실패시키는 방어 스텁 — create는 잡 예약만 해야 한다
+    stub_generate_service(->(_session) { raise "GenerateService must not run in request thread" }) do
       post fittings_path, params: { fitting_session: valid_params }
     end
 
     session = FittingSession.last
-    assert_equal "failed", session.status
+    assert_equal "pending", session.status
     assert_redirected_to fitting_path(session)
     follow_redirect!
     assert_response :success
-    assert_includes response.body, "AI 서버에 연결할 수 없습니다. 다시 시도해 주세요"
-    assert_includes response.body, "피팅 생성에 실패했습니다."
+    # pending 스피너 화면 + Turbo 갱신 요소
+    assert_includes response.body, "AI가 피팅을 생성하고 있습니다"
+    assert_includes response.body, "turbo-refresh-method"
+    assert_includes response.body, "turbo-cable-stream-source" # turbo_stream_from 구독 요소
   end
 
   test "case15: invalid input renders 422 with per-field errors" do

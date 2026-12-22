@@ -1,10 +1,9 @@
 {
   "project": "golf-club-fitting",
-  "updatedAt": "2026-12-22T18:25:00+09:00",
-  "currentPhase": "idle",
-  "pipeline": null,
-  "task": null,
-  "parallelTasks": [],
+  "updatedAt": "2026-12-22T19:35:00+09:00",
+  "currentPhase": "phase_5",
+  "pipeline": "full",
+  "task": "AI 생성 비동기 전환 — Phase 3·4 완료(테스트 2건은 case13/14 동기 가정 예상 실패), 리뷰 진행",
   "history": [
     "2026-12-22 하네스 최초 구성 + AUTH/피팅모델/AI·FIT·테스트 3개 파이프라인 완주 + 실호출 검증 버그 2건 수정 (커밋 098cbd0)",
     "2026-12-22 사용자 보고 3건 Fast 수정(파라미터 키·time_zone·오버레이 문구) — 실 폼 인코딩 e2e 성공",

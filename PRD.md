@@ -91,19 +91,20 @@ Model 계층          External: ZAI Chat Completions API
 |---|---|---|
 | GET | `/` (root) | 대시보드: 피팅 세션 목록(최신순) + "새 피팅" 진입 버튼 |
 | GET | `/fittings/new` | 입력 폼 — 이름(피팅 대상자) 포함 8개 필드(3장 INPUT-001~009) |
-| POST | `/fittings` | 세션 생성(pending) → `Fittings::GenerateService` 동기 실행 → completed면 `/fittings/:id` 리다이렉트, failed면 세션 상세에 에러 안내(AI-003) |
+| POST | `/fittings` | 세션 생성(pending) → **`FittingGenerationJob`으로 백그라운드 실행 예약(2026-12-22, Cloudflare 524 근본 해소)** → 즉시 `/fittings/:id` 리다이렉트(pending 표시). 생성은 Solid Queue가 처리하고 상세 화면이 폴링으로 완료를 반영 |
 | GET | `/fittings/:id` | 상세: 입력값 요약 + 6종 클럽 피팅 카드. failed 상태면 error_message 표시 + 재시도 안내 |
 | DELETE | `/fittings/:id` | 세션 삭제(관련 결과 함께) → `/` 리다이렉트 |
 
-**처리 흐름 (POST /fittings)**
+**처리 흐름 (POST /fittings — 비동기, 2026-12-22 재설계)**
 
 1. Strong Parameters 검증 + 모델 검증 통과 시 `status: pending` 저장.
-2. `Fittings::GenerateService.call(session)`:
-   - 7장의 프롬프트 스펙으로 사용자 입력을 담아 ZAI 호출(6장 AI 도메인).
+2. `FittingGenerationJob.perform_later(session)`으로 백그라운드 실행을 예약하고 **즉시** `/fittings/:id`로 리다이렉트한다 — 요청은 1초 내 끝나므로 Cloudflare 524가 발생하지 않는다.
+3. 백그라운드 잡이 `Fittings::GenerateService.call(session)`을 실행한다:
+   - 프롬프트 스펙으로 사용자 입력을 담아 ZAI 호출(6장 AI 도메인).
    - JSON 응답 파싱 → 클럽 6종 각각 `brand`, `model_name`, `specs`(해시), `reason` 추출.
    - 파싱 실패 시 1회 재요청(AI-003), 그래도 실패하면 `status: failed` + `error_message`.
    - 성공 시 `club_fittings` 6행 트랜잭션 저장 + `status: completed`.
-3. 응답 시간이 길어질 수 있으므로 폼 화면은 제출 즉시 로딩 상태를 표시한다(Turbo/Stimulus — UI-002).
+4. 상세 화면(`status: pending`)은 **Turbo 주기 갱신(3초, morphing)**으로 완료·실패를 자동 반영하고, 세션 목록의 상태 배지도 생성 중임을 함께 표시한다(UI-002 — Cloudflare 프록시 타임아웃이 있으므로 HTTP 요청 안에서 AI를 기다리지 않는다).
 
 ---
 
@@ -113,7 +114,7 @@ Model 계층          External: ZAI Chat Completions API
 |---|---|
 | 로그인 | 중앙 정렬 카드 1개(이메일·비밀번호·로그인 버튼). 에러 메시지 인라인 표시 |
 | 피팅 입력 (`/fittings/new`) | 단일 페이지 폼 — 피팅 대상자 이름(최상단) / 신체 정보(키·몸무게·나이) / 골프 정보(구력·G핸디·구질·헤드스피드) 섹션 구분. 각 필드에 단위·범위 힌트. 구질은 셀렉트. 제출 시 전체 화면 로딩 오버레이(AI-003 대기) |
-| 결과 상세 (`/fittings/:id`) | 상단 입력값 요약 배지, 6개 클럽 섹션(드라이버→우드→유틸리티→아이언→웨지→퍼터 순, FIT-003). 각 카드: 클럽 타입 배지 / 브랜드·모델명 / 주요 스펙 표(로프트·샤프트·플렉스·길이 등) / **피팅 근거**(입력값 인용 서술, FIT-002) |
+| 결과 상세 (`/fittings/:id`) | 상단 입력값 요약 배지, 6개 클럽 섹션(드라이버→우드→유틸리티→아이언→웨지→퍼터 순, FIT-003). 각 카드: 클럽 타입 배지 / 브랜드·모델명 / 주요 스펙 표(로프트·샤프트·플렉스·길이 등) / **피팅 근거**(입력값 인용 서술, FIT-002). pending 동안 "생성 중" 화면 + Turbo 3초 주기 갱신(morphing)으로 완료 시 자동 전환 |
 | 세션 목록 (`/`) | 최신순 카드/테이블 — 대상자 이름·생성일시·입력 요약·상태 배지(completed/failed). 행 클릭 시 상세. 삭제 버튼(확인 대화상자) |
 
 - **UI-001**: 화면 구현 전 `uibowl` MCP로 유사 서비스(스포츠/피팅/폼·결제 완료형 화면)의 검증된 UI 패턴을 조회·참조한다. 세련된 톤(골프 프리미엄 브랜드 무드 — 딥그린/화이트/골드 포인트 계열) 유지.

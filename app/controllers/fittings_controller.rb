@@ -8,7 +8,8 @@ class FittingsController < ApplicationController
     @fitting_session = FittingSession.new
   end
 
-  # PRD §4.2: pending 저장 → GenerateService 동기 실행 → 결과 상태로 분기 리다이렉트
+  # PRD §4.2: pending 저장 → 백그라운드 실행 예약 → 즉시 상세(pending)로 리다이렉트.
+  # AI 호출(37~170초)을 요청 안에서 기다리면 Cloudflare 524가 나므로 예약만 하고 바로 응답한다.
   def create
     @fitting_session = FittingSession.new(fitting_params)
 
@@ -18,16 +19,8 @@ class FittingsController < ApplicationController
       return
     end
 
-    Fittings::GenerateService.call(@fitting_session)
-    @fitting_session.reload
-
-    # status는 해시 상수 기반 문자열이라 Rails enum 술어가 없다
-    if @fitting_session.status == "completed"
-      redirect_to fitting_url(@fitting_session), notice: "피팅이 완료되었습니다."
-    else
-      # failed 상세에서 error_message를 표시한다(PR §4.2)
-      redirect_to fitting_url(@fitting_session)
-    end
+    FittingGenerationJob.perform_later(@fitting_session)
+    redirect_to fitting_url(@fitting_session), notice: "AI 피팅 생성을 시작했습니다."
   end
 
   def show

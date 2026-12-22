@@ -27,7 +27,8 @@
                 <span class="font-normal text-stone-500">· <%= l(session.created_at, format: :long) %></span>
               </p>
               <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold <%= status_badge_class(session.status) %>">
-                <%= FittingSession::STATUSES[session.status.to_sym] %>
+                <%# pending은 비동기 생성 중임을 명확히 하기 위해 뷰에서만 "생성 중"으로 표시(STATUSES 상수 불변) %>
+                <%= session.status == "pending" ? "생성 중" : FittingSession::STATUSES[session.status.to_sym] %>
               </span>
             </div>
             <div class="mt-2 flex items-center justify-between gap-3">
