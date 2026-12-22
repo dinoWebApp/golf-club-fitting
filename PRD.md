@@ -61,7 +61,7 @@ Model 계층          External: ZAI Chat Completions API
 |---|---|---|
 | `users` | `email:string`(unique), `password_digest:string` | 관리자 1행 보장(AUTH-002). `has_secure_password` |
 | `fitting_sessions` | `height_cm:integer`, `weight_kg:integer`, `age:integer`, `golf_experience_years:decimal(4,1)`, `handicap:decimal(4,1)`, `ball_flight:string`, `driver_head_speed_mph:decimal(4,1)`, `status:string`, `ai_model:string`, `error_message:text(null)` | status: pending/completed/failed |
-| `club_fittings` | `fitting_session:references`, `club_type:string`, `brand:string`, `model_name:string`, `specs:json`, `reason:text`, `position:integer` | 세션 1건당 정확히 6행(FIT-001). position 1~6 표시 순서 |
+| `club_fittings` | `fitting_session:references`, `club_type:string`, `brand:string`, `club_model_name:string`, `specs:json`, `reason:text`, `position:integer` | 세션 1건당 정확히 6행(FIT-001). position 1~6 표시 순서. `club_model_name`은 Rails `ActiveModel#model_name` 예약 충돌로 `model_name`에서 변경(2026-12-22) — AI 응답 JSON의 `model_name`(§6)을 서비스가 매핑 |
 
 ### 3.2 관계
 

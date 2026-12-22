@@ -21,3 +21,17 @@
 | 6b | golf-club-fitting-developer | 권고 N1~N3 반영 (sessions_controller 2건, seeds 1건) | 완료 — NUL 비밀번호 e2e 422 확인, seeds 스텁 4케이스(String/멱등/Integer/nil) 통과, rubocop 0 offenses, 실증 잔여물 정리 완료 |
 | 7 | golf-club-fitting-tester | 모델 6 + 통합 11 + seeds 4 테스트 작성·실행 | **PASS** — 21 runs / 105 assertions / 0 failures, 코드 버그 0건, 테스트 오류 2건 자체 수정, rubocop 0 offenses (07_test_report.md) |
 | 8 | 오케스트레이터 | 웹 서버 단독 부팅 + 헬스체크 + 로그 분류 | 성공 — /up 200, 비인증 / → 302 /login, /login 200, WARN/ERROR 0건. 비-TTY 환경에서 tailwind watch 즉시 종료는 하네스 환경 특성(TTY에서 정상) (08_run_report.md) |
+
+---
+
+## 작업 2: FittingSession/ClubFitting 모델 + 마이그레이션 (INPUT 검증) — 절약 모드(lite)
+
+산출물 위치: `_workspace/fitting-input-models/`. 승인 완료(2026-12-22), Phase 2 완료 — PRD §3/§7.2/§9 완비 확인, 수정 불필요 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | 마이그레이션 2개 + FittingSession/ClubFitting 모델 + INPUT-001~008 검증 (BigDecimal 단위 판정 명시) | 완료 — BLOCKED 없음. **PRD §3.1 model_name → club_model_name 변경 발견**(Rails ActiveModel#model_name 충돌) → 오케스트레이터가 PRD 현행화 반영. effort 실측: **GLM-5.3-Flash/low 28건** (lite 정책 일치 ✓), rubocop 0, 기존 21건 회귀 없음 |
+| 4 | 오케스트레이터 | rubocop 기계적 검증 | 통과 — 36 files, 0 offenses |
+| 5 | golf-club-fitting-reviewer-lite | git diff 전수 + PRD 지정 행 + runner 실측 배터리 | **APPROVED** (WARNING 3건, 코드 수정 불요): ① INPUT-008 스텝 검증기는 Rails 8.1 decimal 반올림 캐스트(scale 1)로 도달 불가 — 컬럼 scale이 0.1 무결성 보장, 방어 코드 유지 ② 03 보고서 "100.099✗"는 실제 동작(반올림 후 통과)과 불일치 — tester 브리핑에 실동작 반영 지시 ③ 구력 세밀 입력 무음 보정 — UI 단계 step 속성 보완 권장 (05_review.md). Phase 6 생략(코드 변경 0건) |
+| 7 | golf-club-fitting-tester-lite | 모델 테스트 22건 작성·실행 (13케이스 매핑) | **PASS** — 43 runs / 241 assertions / 0 failures(기존 AUTH 21건 회귀 없음), rubocop 0 offenses. 코드 버그 0건. 테스터의 "specs presence 미검증" 참고는 오검증 — `club_fitting.rb:12`에 존재 확인(오케스트레이터 직접 확인) |
+| 8 | 오케스트레이터 | 웹 부팅 + 헬스체크 + 마이그레이션 상태 | 성공 — /up 200, / 302 /login, 마이그레이션 3건 up, WARN/ERROR 0건 (08_run_report.md) |

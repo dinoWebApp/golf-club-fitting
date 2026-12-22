@@ -10,7 +10,36 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
+  create_table "club_fittings", force: :cascade do |t|
+    t.integer "fitting_session_id", null: false
+    t.string "club_type", null: false
+    t.string "brand", null: false
+    t.string "club_model_name", null: false
+    t.json "specs", null: false
+    t.text "reason", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fitting_session_id", "position"], name: "index_club_fittings_on_fitting_session_id_and_position", unique: true
+    t.index ["fitting_session_id"], name: "index_club_fittings_on_fitting_session_id"
+  end
+
+  create_table "fitting_sessions", force: :cascade do |t|
+    t.integer "height_cm", null: false
+    t.integer "weight_kg", null: false
+    t.integer "age", null: false
+    t.decimal "golf_experience_years", precision: 4, scale: 1, null: false
+    t.decimal "handicap", precision: 4, scale: 1, null: false
+    t.string "ball_flight", null: false
+    t.decimal "driver_head_speed_mph", precision: 4, scale: 1, null: false
+    t.string "status", default: "pending", null: false
+    t.string "ai_model"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", null: false
     t.string "password_digest", null: false
@@ -18,4 +47,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000001) do
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
   end
+
+  add_foreign_key "club_fittings", "fitting_sessions"
 end

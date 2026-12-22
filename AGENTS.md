@@ -112,7 +112,7 @@ app/javascript/controllers Stimulus (로딩 오버레이, 폼 힌트)
 - [x] Rails 8.1 골격 (Gemfile, Kamal, Tailwind, Solid 계열)
 - [x] 하네스 최초 구성 (2026-12-22 — AGENTS.md/PRD.md/명령어/스킬/프로필 6개)
 - [x] User 모델 + 관리자 로그인 (AUTH 도메인) — 2026-12-22 Full 파이프라인 완주 (리뷰 APPROVED, 테스트 21건 PASS, 헬스체크 200; 대시보드는 FIT 단계 대체 예정 스텁)
-- [ ] FittingSession/ClubFitting 모델 + 마이그레이션 (INPUT 검증 포함)
+- [x] FittingSession/ClubFitting 모델 + 마이그레이션 (INPUT 검증 포함) — 2026-12-22 Full(절약 모드) 완주. `club_fittings.club_model_name`(Rails model_name 충돌로 PRD 현행화), 복합 유니크 [session, position]
 - [ ] ZAI 클라이언트 + Fittings::GenerateService (AI 도메인)
 - [ ] 피팅 입력 폼 → 결과 상세 → 세션 목록 화면 (FIT/UI 도메인, uibowl 참조)
 - [ ] 테스트 보강 (모델/서비스/요청)
