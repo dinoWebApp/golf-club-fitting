@@ -1,6 +1,6 @@
 {
   "project": "golf-club-fitting",
-  "updatedAt": "2026-12-22T12:20:00+09:00",
+  "updatedAt": "2026-12-22T14:15:00+09:00",
   "currentPhase": "idle",
   "pipeline": null,
   "task": null,
@@ -8,6 +8,7 @@
   "history": [
     "2026-12-22 하네스 최초 구성 (commands 2, orchestrator skill, agents 6, AGENTS/PRD/HARNESS_CONVENTION 생성, 병렬 배치 미채택)",
     "2026-12-22 AUTH 도메인 Full 파이프라인 완주 — 리뷰 APPROVED, 테스트 21건 PASS, 커밋 f0dbd14 푸시 완료",
-    "2026-12-22 피팅 모델(FittingSession/ClubFitting) Full(절약 모드) 완주 — 리뷰 APPROVED, 테스트 43건 PASS, club_model_name PRD 현행화. 커밋 미완료(사용자 요청 대기)"
+    "2026-12-22 피팅 모델(FittingSession/ClubFitting) Full(절약 모드) 완주 — 리뷰 APPROVED, 테스트 43건 PASS, 커밋 a1c1077 푸시 완료",
+    "2026-12-22 AI 도메인+FIT/UI+테스트 보강 Full(절약 모드) 완주 — 리뷰 CHANGES_REQUESTED→6 수정→테스트가 B1·B2 코드 버그 발견→6c 수정→재실행 PASS(60 runs green). 로드맵 7/7 완료. credentials(zai.api_key·admin) 사용자 설정 대기, 커밋 미완료(요청 대기)"
   ]
 }

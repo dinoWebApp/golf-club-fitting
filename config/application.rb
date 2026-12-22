@@ -11,6 +11,9 @@ module GolfClubFitting
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # 한국어 UI 컨벤션 — l 헬퍼의 기본 날짜/시간 포맷을 한국어로 유지
+    config.i18n.default_locale = :ko
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

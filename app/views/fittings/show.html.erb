@@ -1,0 +1,59 @@
+<% content_for :title, "피팅 결과" %>
+
+<%# uibowl 참조(프레젬 테스트 결과: 결과 하이라이트+추천 카드 나열, LinkedIn 결과: 완료 배너+
+    요약 배지+하단 CTA) — 상태별 분기 렌더(PRD §5, UI-001) %>
+<section class="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
+  <div class="mb-6">
+    <p class="text-xs font-semibold tracking-[0.3em] text-emerald-800 uppercase">Golf Club Fitting</p>
+    <div class="mt-1.5 flex items-center justify-between gap-3">
+      <h1 class="text-2xl font-bold text-stone-900">피팅 결과</h1>
+      <span class="rounded-full px-2.5 py-1 text-xs font-semibold <%= status_badge_class(@fitting_session.status) %>">
+        <%= FittingSession::STATUSES[@fitting_session.status.to_sym] %>
+      </span>
+    </div>
+    <p class="mt-1 text-xs text-stone-400"><%= l(@fitting_session.created_at, format: :long) %></p>
+  </div>
+
+  <%# 입력값 요약 배지 7개 %>
+  <div class="mb-7 flex flex-wrap gap-2">
+    <% summary_items(@fitting_session).each do |item| %>
+      <span class="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-stone-600 ring-1 ring-stone-200">
+        <%= item %>
+      </span>
+    <% end %>
+  </div>
+
+  <% case @fitting_session.status %>
+  <% when "completed" %>
+    <%# FIT-003 — position 순(드라이버→우드→유틸→아이언→웨지→퍼터) %>
+    <div class="space-y-5">
+      <% @club_fittings.each do |club_fitting| %>
+        <%= render "fittings/club_fitting", club_fitting: club_fitting %>
+      <% end %>
+    </div>
+  <% when "failed" %>
+    <%# ERR-AI-002~004 — 서비스가 저장한 error_message 표시 + 재시도(새 피팅) 안내 %>
+    <div class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center" role="alert">
+      <p class="text-sm font-semibold text-rose-700">피팅 생성에 실패했습니다.</p>
+      <p class="mt-2 text-sm text-rose-600"><%= @fitting_session.error_message %></p>
+      <%= link_to "새 피팅으로 다시 시도하기", new_fitting_path,
+            class: "mt-5 inline-block rounded-lg bg-emerald-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800" %>
+    </div>
+  <% else %>
+    <%# pending — 동기 실행이라 도달 확률은 낮지만 방어적으로 대기 상태를 표시 %>
+    <div class="flex flex-col items-center rounded-2xl border border-stone-200 bg-white p-10 text-center">
+      <div class="h-8 w-8 animate-spin rounded-full border-4 border-emerald-700 border-t-amber-400"></div>
+      <p class="mt-4 text-sm font-medium text-stone-700">피팅 생성 중입니다.</p>
+      <p class="mt-1 text-xs text-stone-400">잠시 후 새로고침하면 결과를 확인할 수 있습니다.</p>
+    </div>
+  <% end %>
+
+  <div class="mt-8 flex gap-3">
+    <%= link_to "목록으로", root_path,
+          class: "flex-1 rounded-xl border border-stone-300 bg-white px-4 py-3 text-center text-sm font-semibold text-stone-700 transition hover:bg-stone-50" %>
+    <%= button_to "삭제", fitting_path(@fitting_session), method: :delete,
+          form: { class: "flex-1" },
+          data: { turbo_confirm: "이 피팅 세션을 삭제할까요?" },
+          class: "w-full rounded-xl bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-500" %>
+  </div>
+</section>

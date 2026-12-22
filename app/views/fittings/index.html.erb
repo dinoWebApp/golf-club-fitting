@@ -1,0 +1,54 @@
+<% content_for :title, "피팅 세션 목록" %>
+
+<%# uibowl 참조(왓섭 구독 목록: 좌측 타이틀+요약 / 우측 상태 배지의 카드 리스트,
+    플리토 온보딩: 빈 화면 안내+CTA) — 딥그린/화이트/골드 무드 유지(PRD §5, UI-001) %>
+<section class="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
+  <div class="mb-6 flex items-center justify-between">
+    <div>
+      <p class="text-xs font-semibold tracking-[0.3em] text-emerald-800 uppercase">Golf Club Fitting</p>
+      <h1 class="mt-1.5 text-2xl font-bold text-stone-900">피팅 세션</h1>
+    </div>
+    <%= link_to "새 피팅", new_fitting_path,
+          class: "rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800" %>
+  </div>
+
+  <% if @fitting_sessions.any? %>
+    <ul class="space-y-3">
+      <% @fitting_sessions.each do |session| %>
+        <li class="relative">
+          <%# 카드 전체가 클릭 영역 — 링크를 절대배치로 깔고 삭제 버튼만 z-index로 위에 %>
+          <%= link_to "", fitting_path(session),
+                class: "absolute inset-0 z-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/60",
+                "aria-label": "#{l(session.created_at, format: :long)} 피팅 세션 상세 보기" %>
+          <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-3">
+              <p class="min-w-0 truncate text-sm font-semibold text-stone-900">
+                <%= l(session.created_at, format: :long) %>
+              </p>
+              <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold <%= status_badge_class(session.status) %>">
+                <%= FittingSession::STATUSES[session.status.to_sym] %>
+              </span>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-3">
+              <p class="min-w-0 truncate text-xs text-stone-500">
+                키 <%= session.height_cm %>cm · 구력 <%= session.golf_experience_years %>년 ·
+                <%= FittingSession::BALL_FLIGHTS[session.ball_flight.to_sym] %> ·
+                헤드스피드 <%= session.driver_head_speed_mph %>mph
+              </p>
+              <%= link_to "삭제", fitting_path(session),
+                    data: { turbo_method: :delete, turbo_confirm: "이 피팅 세션을 삭제할까요?" },
+                    class: "relative z-20 shrink-0 rounded-md bg-rose-50 px-2 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-100" %>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
+      <p class="text-sm text-stone-500">아직 피팅 세션이 없습니다.</p>
+      <p class="mt-1 text-sm text-stone-400">첫 클럽 피팅을 시작해 보세요.</p>
+      <%= link_to "새 피팅 시작하기", new_fitting_path,
+            class: "mt-5 inline-block rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-semibold text-emerald-950 transition hover:bg-amber-400" %>
+    </div>
+  <% end %>
+</section>

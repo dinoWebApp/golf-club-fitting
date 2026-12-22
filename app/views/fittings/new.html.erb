@@ -1,0 +1,108 @@
+<% content_for :title, "새 피팅" %>
+
+<%# uibowl 참조(플리토 온보딩/정보입력: 중앙 안내 문구+필드 그룹, 크랙 스토리 설정: 필수 표시·
+    섹션 구분·풀폭 하단 CTA, 페이워크: 카드형 선택지) — 모바일 1컬럼 폼(UI-001/003) %>
+<section class="mx-auto w-full max-w-md flex-1 px-4 py-8">
+  <div class="mb-7 text-center">
+    <p class="text-xs font-semibold tracking-[0.3em] text-emerald-800 uppercase">Golf Club Fitting</p>
+    <h1 class="mt-2 text-2xl font-bold text-stone-900">AI 클럽 피팅</h1>
+    <p class="mt-2 text-sm text-stone-500">7가지 정보를 입력하면<br class="sm:hidden"> 6종 클럽을 전부 피팅해 드립니다.</p>
+  </div>
+
+  <%# ERR-INPUT-001 — 최상단 요약 + 필드 단위 인라인 에러 %>
+  <% if @fitting_session.errors.any? %>
+    <div class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700" role="alert">
+      <p class="font-semibold">입력값을 확인해 주세요.</p>
+      <ul class="mt-1 list-inside list-disc space-y-0.5">
+        <% @fitting_session.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @fitting_session, url: fittings_path, data: { controller: "loading-overlay", action: "submit->loading-overlay#show" }, class: "space-y-6" do |form| %>
+    <%# ── 신체 정보 ───────────────────────────── %>
+    <fieldset class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <legend class="px-1.5 text-sm font-bold text-emerald-900">신체 정보</legend>
+      <div class="space-y-4">
+        <div>
+          <%= form.label :height_cm, "키", class: "mb-1.5 block text-sm font-medium text-stone-700" %>
+          <%= form.number_field :height_cm, min: 130, max: 220, step: 1, required: true,
+                placeholder: "175", class: field_class(@fitting_session, :height_cm) %>
+          <p class="mt-1 text-xs text-stone-400">130~220cm (정수)</p>
+          <%= inline_error(@fitting_session, :height_cm) %>
+        </div>
+
+        <div>
+          <%= form.label :weight_kg, "몸무게", class: "mb-1.5 block text-sm font-medium text-stone-700" %>
+          <%= form.number_field :weight_kg, min: 30, max: 180, step: 1, required: true,
+                placeholder: "80", class: field_class(@fitting_session, :weight_kg) %>
+          <p class="mt-1 text-xs text-stone-400">30~180kg (정수)</p>
+          <%= inline_error(@fitting_session, :weight_kg) %>
+        </div>
+
+        <div>
+          <%= form.label :age, "나이", class: "mb-1.5 block text-sm font-medium text-stone-700" %>
+          <%= form.number_field :age, min: 10, max: 100, step: 1, required: true,
+                placeholder: "35", class: field_class(@fitting_session, :age) %>
+          <p class="mt-1 text-xs text-stone-400">10~100세 (정수)</p>
+          <%= inline_error(@fitting_session, :age) %>
+        </div>
+      </div>
+    </fieldset>
+
+    <%# ── 골프 정보 ───────────────────────────── %>
+    <fieldset class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <legend class="px-1.5 text-sm font-bold text-emerald-900">골프 정보</legend>
+      <div class="space-y-4">
+        <div>
+          <%= form.label :golf_experience_years, "구력", class: "mb-1.5 block text-sm font-medium text-stone-700" %>
+          <%= form.number_field :golf_experience_years, min: 0, max: 50, step: 0.5, required: true,
+                placeholder: "3", class: field_class(@fitting_session, :golf_experience_years) %>
+          <p class="mt-1 text-xs text-stone-400">0~50년 (0.5년 단위)</p>
+          <%= inline_error(@fitting_session, :golf_experience_years) %>
+        </div>
+
+        <div>
+          <%= form.label :handicap, "G핸디캡", class: "mb-1.5 block text-sm font-medium text-stone-700" %>
+          <%= form.number_field :handicap, min: -5.0, max: 40.0, step: 0.1, required: true,
+                placeholder: "18.5", class: field_class(@fitting_session, :handicap) %>
+          <p class="mt-1 text-xs text-stone-400">-5.0~40.0 (0.1 단위)</p>
+          <%= inline_error(@fitting_session, :handicap) %>
+        </div>
+
+        <div>
+          <%= form.label :ball_flight, "구질", class: "mb-1.5 block text-sm font-medium text-stone-700" %>
+          <%= form.select :ball_flight,
+                FittingSession::BALL_FLIGHTS.map { |key, label| [label, key] },
+                { include_blank: "구질을 선택하세요", selected: @fitting_session.ball_flight },
+                required: true, class: field_class(@fitting_session, :ball_flight) %>
+          <%= inline_error(@fitting_session, :ball_flight) %>
+        </div>
+
+        <div>
+          <%= form.label :driver_head_speed_mph, "드라이버 헤드 스피드", class: "mb-1.5 block text-sm font-medium text-stone-700" %>
+          <%= form.number_field :driver_head_speed_mph, min: 50, max: 150, step: 0.1, required: true,
+                placeholder: "95.0", class: field_class(@fitting_session, :driver_head_speed_mph) %>
+          <p class="mt-1 text-xs text-stone-400">50~150mph (0.1 단위)</p>
+          <%= inline_error(@fitting_session, :driver_head_speed_mph) %>
+        </div>
+      </div>
+    </fieldset>
+
+    <%# 로딩 오버레이 트리거 버튼 — 60초 소요 가능 안내는 오버레이에서 표시 %>
+    <%= form.submit "AI 피팅 시작",
+          class: "w-full rounded-xl bg-emerald-900 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:ring-2 focus:ring-amber-500/60 focus:ring-offset-2 focus:outline-none" %>
+
+    <%# 제출 즉시 전체 화면 오버레이 — PRD §4.2 3단계(UI-002).
+        Stimulus 타깃은 컨트롤러 요소(form) 하위에서만 탐색되므로 form 내부에 둔다.
+        fixed inset-0이라 렌더링 위치는 무관 %>
+    <div data-loading-overlay-target="overlay"
+         class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-emerald-950/90 text-center">
+      <div class="h-10 w-10 animate-spin rounded-full border-4 border-emerald-700 border-t-amber-400" role="status" aria-live="polite"></div>
+      <p class="mt-5 text-base font-semibold text-white">AI가 피팅을 생성하고 있습니다…</p>
+      <p class="mt-2 text-sm text-emerald-200">최대 1분 정도 걸릴 수 있습니다.<br>화면을 닫지 말고 잠시만 기다려 주세요.</p>
+    </div>
+  <% end %>
+</section>

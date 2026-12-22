@@ -1,0 +1,160 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# FIT/UI 도메인 요청·통합 테스트 — 브리핑 케이스 11~17.
+# AI 실호출 방지를 위해 Fittings::GenerateService.call을 스텁한다.
+class FittingFlowTest < ActionDispatch::IntegrationTest
+  ADMIN_EMAIL = "admin@example.com"
+  ADMIN_PASSWORD = "admin-password-123"
+
+  setup do
+    post login_path, params: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD }
+    assert_redirected_to root_path
+  end
+
+  test "case11: unauthenticated access redirects to login for all fitting actions (AUTH-001)" do
+    delete logout_path
+    assert_redirected_to login_path
+
+    get root_path
+    assert_redirected_to login_path
+
+    get new_fitting_path
+    assert_redirected_to login_path
+
+    post fittings_path, params: { fitting: {} }
+    assert_redirected_to login_path
+
+    get fitting_path(1)
+    assert_redirected_to login_path
+
+    delete fitting_path(1)
+    assert_redirected_to login_path
+  end
+
+  test "case12: GET /up responds 200" do
+    get "/up"
+    assert_response :success
+  end
+
+  test "case13: valid input with successful service redirects to show with notice" do
+    stub_generate_service(->(session) { session.update!(status: :completed); :success }) do
+      post fittings_path, params: { fitting: valid_params }
+    end
+
+    session = FittingSession.last
+    assert_not_nil session
+    assert_redirected_to fitting_path(session)
+    follow_redirect!
+    assert_response :success
+    assert_equal "피팅이 완료되었습니다.", flash[:notice]
+    assert_includes response.body, "피팅 결과"
+  end
+
+  test "case14: failed service redirects to show showing stored error_message" do
+    stub_generate_service(->(session) {
+      session.update!(status: :failed, error_message: "AI 서버에 연결할 수 없습니다. 다시 시도해 주세요")
+      :failure
+    }) do
+      post fittings_path, params: { fitting: valid_params }
+    end
+
+    session = FittingSession.last
+    assert_equal "failed", session.status
+    assert_redirected_to fitting_path(session)
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "AI 서버에 연결할 수 없습니다. 다시 시도해 주세요"
+    assert_includes response.body, "피팅 생성에 실패했습니다."
+  end
+
+  test "case15: invalid input renders 422 with per-field errors" do
+    post fittings_path, params: { fitting: valid_params.merge(height_cm: 100, handicap: "", weight_kg: nil) }
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "입력값을 확인해 주세요"
+    # 범위 위반 — 모델 커스텀 한국어 메시지
+    assert_includes response.body, "키는 130~220cm 사이의 정수여야 합니다"
+    # presence 누락 — Rails 기본 영문 메시지(컨벤션 관찰 대상, 보고서에 기록)
+    assert_match(/몸무게|Weight/, response.body)
+  end
+
+  test "case16: index lists newest first with Korean status badges and destroy removes session" do
+    older = FittingSession.create!(valid_params.merge(status: :completed))
+    newer = FittingSession.create!(valid_params.merge(status: :failed,
+                                                     error_message: "피팅 생성에 실패했습니다"))
+    older.update_column(:created_at, 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
+    newer.update_column(:created_at, 1.day.ago) # rubocop:disable Rails/SkipsModelValidations
+
+    get root_path
+    assert_response :success
+    older_pos = response.body.index(fitting_path(older))
+    newer_pos = response.body.index(fitting_path(newer))
+    assert_not_nil older_pos
+    assert_not_nil newer_pos
+    assert_operator newer_pos, :<, older_pos, "목록은 최신순이어야 한다"
+
+    assert_includes response.body, "완료" # completed 배지 라벨
+    assert_includes response.body, "실패" # failed 배지 라벨
+
+    delete fitting_path(newer)
+    assert_redirected_to root_path
+    assert_not FittingSession.exists?(newer.id)
+    assert_equal 0, ClubFitting.where(fitting_session_id: newer.id).count
+  end
+
+  test "case17: completed show renders 6 club sections in position order with specs and reason" do
+    session = FittingSession.create!(valid_params.merge(status: :completed, ai_model: "glm-5.3-flash"))
+    club_data = { "driver" => [ "D-Brand", "D-Model" ], "fairway_wood" => [ "F-Brand", "F-Model" ],
+                  "utility" => [ "U-Brand", "U-Model" ], "iron" => [ "I-Brand", "I-Model" ],
+                  "wedge" => [ "W-Brand", "W-Model" ], "putter" => [ "P-Brand", "P-Model" ] }
+    club_data.each_with_index do |(type, (brand, model)), i|
+      session.club_fittings.create!(
+        club_type: type, brand: brand, club_model_name: model,
+        specs: { "로프트" => "10.5", "샤프트" => "Stiff" }, reason: "근거 #{i + 1}", position: i + 1
+      )
+    end
+
+    get fitting_path(session)
+    assert_response :success
+
+    # position 순 렌더 검증 — 각 모델명의 HTML 등장 순서가 드라이버→퍼터여야 한다
+    positions = club_data.values.map { |_, model| response.body.index(model) }
+    assert positions.all?
+    assert_equal positions.sort, positions, "6개 클럽 섹션은 position 순(드라이버→퍼터)으로 렌더되어야 한다"
+    assert_includes response.body, "P-Model"
+
+    # 스펙 표 + 피팅 근거 영역
+    assert_includes response.body, "로프트"
+    assert_includes response.body, "근거 1"
+
+    # 로딩 오버레이가 form 요소 내부에 위치해야 한다(Phase 6 CRITICAL 1 회귀)
+    get new_fitting_path
+    assert_response :success
+    form_match = response.body.match(/<form[^>]*data-controller="loading-overlay"[^>]*>(.*?)<\/form>/m)
+    assert_not_nil form_match, "로딩 오버레이 컨트롤러 form이 존재해야 한다"
+    assert_includes form_match[1], 'data-loading-overlay-target="overlay"'
+  end
+
+  private
+
+  def valid_params
+    {
+      height_cm: 175, weight_kg: 80, age: 35, golf_experience_years: "3.0",
+      handicap: "18.5", ball_flight: "slice", driver_head_speed_mph: "95.0"
+    }
+  end
+
+  # mocha 미사용 환경 — 클래스 싱글턴 메서드를 교체 후 반드시 복원한다.
+  # ensure가 없으면 실패 시 스텁이 워커 프로세스에 누출되어 후속 테스트를 오염시킨다.
+  def stub_generate_service(behavior)
+    original = Fittings::GenerateService.method(:call)
+    Fittings::GenerateService.define_singleton_method(:call, behavior)
+    begin
+      yield
+    ensure
+      Fittings::GenerateService.define_singleton_method(:call, original)
+    end
+  end
+end

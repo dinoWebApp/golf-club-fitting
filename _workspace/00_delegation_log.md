@@ -30,8 +30,26 @@
 
 | Phase | 에이전트 | 작업 | 결과 |
 |---|---|---|---|
-| 3 | golf-club-fitting-developer-lite | 마이그레이션 2개 + FittingSession/ClubFitting 모델 + INPUT-001~008 검증 (BigDecimal 단위 판정 명시) | 완료 — BLOCKED 없음. **PRD §3.1 model_name → club_model_name 변경 발견**(Rails ActiveModel#model_name 충돌) → 오케스트레이터가 PRD 현행화 반영. effort 실측: **GLM-5.3-Flash/low 28건** (lite 정책 일치 ✓), rubocop 0, 기존 21건 회귀 없음 |
+| 3 | golf-club-fitting-developer-lite | 마이그레이션 2개 + FittingSession/ClubFitting 모델 + INPUT-001~008 검증 | 완료 — BLOCKED 없음. **PRD §3.1 model_name → club_model_name 변경 발견**(Rails ActiveModel#model_name 충돌) → 오케스트레이터가 PRD 현행화 반영. effort 실측: **GLM-5.3-Flash/low 28건** (lite 정책 일치 ✓) |
 | 4 | 오케스트레이터 | rubocop 기계적 검증 | 통과 — 36 files, 0 offenses |
 | 5 | golf-club-fitting-reviewer-lite | git diff 전수 + PRD 지정 행 + runner 실측 배터리 | **APPROVED** (WARNING 3건, 코드 수정 불요): ① INPUT-008 스텝 검증기는 Rails 8.1 decimal 반올림 캐스트(scale 1)로 도달 불가 — 컬럼 scale이 0.1 무결성 보장, 방어 코드 유지 ② 03 보고서 "100.099✗"는 실제 동작(반올림 후 통과)과 불일치 — tester 브리핑에 실동작 반영 지시 ③ 구력 세밀 입력 무음 보정 — UI 단계 step 속성 보완 권장 (05_review.md). Phase 6 생략(코드 변경 0건) |
 | 7 | golf-club-fitting-tester-lite | 모델 테스트 22건 작성·실행 (13케이스 매핑) | **PASS** — 43 runs / 241 assertions / 0 failures(기존 AUTH 21건 회귀 없음), rubocop 0 offenses. 코드 버그 0건. 테스터의 "specs presence 미검증" 참고는 오검증 — `club_fitting.rb:12`에 존재 확인(오케스트레이터 직접 확인) |
 | 8 | 오케스트레이터 | 웹 부팅 + 헬스체크 + 마이그레이션 상태 | 성공 — /up 200, / 302 /login, 마이그레이션 3건 up, WARN/ERROR 0건 (08_run_report.md) |
+
+---
+
+## 작업 3: AI 도메인 + FIT/UI + 테스트 보강 — 절약 모드(lite)
+
+산출물 위치: `_workspace/ai-fitting-ui/`. 승인 완료(2026-12-22, 텍스트 승인 — AskUserQuestion 무응답 후 폴백), Phase 2 완료 — PRD §4.2/§5/§6/§7.4/§8/§9 완비 확인 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3a | golf-club-fitting-developer-lite | ZAI 클라이언트 + Fittings::GenerateService (프롬프트·파싱·재시도·트랜잭션, stub 러너 7케이스 자체 검증) | 완료 — BLOCKED 없음. ConnectionError/ApiError 예외 통일 → ERR-AI-003/004 매핑, club_model_name 매핑·position 고정 순서, Zeitwerk 인플렉터(fitting→Fittings) 추가. rubocop 0, 43건 회귀 없음 (03a_implementation.md) |
+| 3b | golf-club-fitting-developer-lite | FIT/UI — FittingsController 5액션, routes(root→fittings#index), 뷰 3종+partials, Stimulus 로딩 오버레이, 레이아웃 헤더, 대시보드 스텁 삭제, uibowl 참조 | 완료 — BLOCKED 없음. uibowl 4회 참조(크랙/플리토·왓섭·프레젬/LinkedIn·딤 오버레이 패턴 채택), ERB 컴파일 OK, rubocop 0, 43건 회귀 없음 (03b_implementation.md) |
+| 4 | 오케스트레이터 | rubocop 기계적 검증 | 통과 — 42 files, 0 offenses |
+| 5 | golf-club-fitting-reviewer-lite | git diff 전수 + 1-hop 연관 타입 + 독립 재실행(43 runs/0 fail, rubocop 0, grep 잔여 참조 0) | **CHANGES_REQUESTED** — CRITICAL 2(① 로딩 오버레이가 form 형제 위치라 Stimulus 타깃 범위 밖 — 제출 시 예외로 미표시 ② specs 비해시 미검증 — 문자열 specs 저장 시 완료 세션 상세 영구 500) + WARNING 3(thinking 오프라인 검증 불가→실호출 스모크 권장, default_locale 미설정, 주석 오타). effort 실측: **GLM-5.3-Flash/high 19건** (lite reviewer 정책 일치 ✓) (05_review.md) |
+| 6 | golf-club-fitting-developer-lite | 리뷰 피드백 5건 반영 (CRITICAL 2 + WARNING 2 + 기록 1) | 완료 — 오버레이 form 내부 이동+disconnect 정리, `specs.is_a?(Hash)` 검증(빈 해시 거부), `config.i18n.default_locale=:ko`+ko.yml 신규(activerecord 메시지는 테스트 호환으로 영문 유지 — 컨벤션 점검 대상), 주석 오타 수정. stub 실증(specs 문자열/빈해시 → failed), rubocop 0, 43건 회귀 없음 (03b 말미 "Phase 6 반영") |
+| 7 | golf-club-fitting-tester-lite | 서비스 10 + 통합 7 = 17건 작성·실행 (AI 실호출 없이 stub) | **13 PASS / 4 ERROR — 소스 코드 버그 2건(CRITICAL) 발견**: B1 `form_with`가 없는 `fitting_sessions_path` 추론(new/422 재렌더 500), B2 `redirect_to @fitting_session`이 없는 `fitting_session_url` 추론(create 양쪽 500). 테스트 이슈 2건 스스로 해소(스텁 누출 ensure, 트랜잭션 롤백 한계 기록). 컨벤션 관찰: presence 영문 노출. effort 실측: **GLM-5.3-Flash/low 36건** (lite tester 정책 일치 ✓) (07_test_report.md) |
+| 6c | golf-club-fitting-developer-lite | 테스트 발견 버그 B1·B2 수정 + ko.yml fitting_session 모델 스코프 한국어 blank 메시지 | 완료 — 전체 스위트 **60 runs / 379 assertions / 0 failures**(케이스 13/14/15/17 포함 green), rubocop 0 offenses, 비인증 스모크 정상 (오케스트레이터 직접 재검증 일치) |
+| 7R | golf-club-fitting-tester-lite | 재실행 종결 — B1/B2 수정분 확인, 케이스 13/14/15/17 ERROR→PASS 전환 | **PASS** — 60 runs / 379 assertions / 0 failures, 테스트 파일 수정 0건, 한국어 메시지 표시 확인(컨벤션 해소), 잔여 권고: ko.yml 전역 영문 메시지는 신규 모델 추가 시 검토 (07_test_report.md "재실행" 섹션) |
+| 8 | 오케스트레이터 | 웹 부팅 + 헬스체크 + 신규 라우트 보호 확인 | 성공 — /up 200, /(root=fittings#index) 302 /login, /fittings/new 302 /login, WARN/ERROR 0건 (08_run_report.md) |
