@@ -1,0 +1,11 @@
+{
+  "project": "golf-club-fitting",
+  "updatedAt": "2026-12-22T09:47:00+09:00",
+  "currentPhase": "awaiting_approval",
+  "pipeline": "full",
+  "task": "User 모델 + 관리자 로그인 (AUTH 도메인)",
+  "history": [
+    "2026-12-22 하네스 최초 구성 (commands 2, orchestrator skill, agents 6, AGENTS/PRD/HARNESS_CONVENTION 생성, 병렬 배치 미채택)",
+    "2026-12-22 AUTH 도메인 Full 플랜 작성 — 승인 대기 (01_plan.md)"
+  ]
+}
