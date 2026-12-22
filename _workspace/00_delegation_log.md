@@ -53,3 +53,14 @@
 | 6c | golf-club-fitting-developer-lite | 테스트 발견 버그 B1·B2 수정 + ko.yml fitting_session 모델 스코프 한국어 blank 메시지 | 완료 — 전체 스위트 **60 runs / 379 assertions / 0 failures**(케이스 13/14/15/17 포함 green), rubocop 0 offenses, 비인증 스모크 정상 (오케스트레이터 직접 재검증 일치) |
 | 7R | golf-club-fitting-tester-lite | 재실행 종결 — B1/B2 수정분 확인, 케이스 13/14/15/17 ERROR→PASS 전환 | **PASS** — 60 runs / 379 assertions / 0 failures, 테스트 파일 수정 0건, 한국어 메시지 표시 확인(컨벤션 해소), 잔여 권고: ko.yml 전역 영문 메시지는 신규 모델 추가 시 검토 (07_test_report.md "재실행" 섹션) |
 | 8 | 오케스트레이터 | 웹 부팅 + 헬스체크 + 신규 라우트 보호 확인 | 성공 — /up 200, /(root=fittings#index) 302 /login, /fittings/new 302 /login, WARN/ERROR 0건 (08_run_report.md) |
+
+---
+
+## 작업 4: credentials 설정 후 실호출 스모크·운영 검증 (Fast 2건, 오케스트레이터 직접 수행)
+
+| 건 | 내용 | 결과 |
+|---|---|---|
+| Fast 1 | `generate_service.rb` messages 래핑(문자열 배열→role/content 해시) — 스모크에서 API 400 발견, 사용자 승인 후 수정 | 완료 — 400 해소 |
+| 스펙 변경 | ZAI 타임아웃 60→120초 (PRD §6·§9 현행화, 60.0초 ReadTimeout 실측) | 완료 — 이후 아래 근본 원인으로 120초는 여유 마진으로 유지 |
+| Fast 2 | `lib/zai/client.rb` — `thinking.value: low`는 유효하지 않은 필드로 무시되어 effort 기본값 **max**(심층)로 동작(60~170초 생성). ZAI 공식 문서 확인: 최상위 `reasoning_effort: "low"`가 올바른 형식(AI-001 low 실현). 사용자 지적("low면 바로 나와야 정상")으로 수정 | 완료 — **실호출 성공: 37.0초, completed, 6행**(스펙·근거 저장 확인), 테스트 60건 회귀 없음, 실패 스모크 세션 정리 |
+| 기록 | 성공 세션 1건(id=14)은 실사용 데이터로 유지. 커밋 미완료(사용자 요청 대기) | — |

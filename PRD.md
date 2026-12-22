@@ -128,9 +128,9 @@ Model 계층          External: ZAI Chat Completions API
 |---|---|
 | 엔드포인트 | ZAI Chat Completions API (기본 `https://api.z.ai/api/paas/v4/chat/completions`, credentials로 변경 가능) |
 | 모델 | `glm-5.3-flash` 고정 (AI-001) |
-| 추론 설정 | thinking **low** (AI-001 — 구현 시점 ZAI 공식 문서의 thinking/reasoning 파라미터로 반영) |
+| 추론 설정 | thinking **low** (AI-001) — ZAI 공식 형식: `thinking: {type: "enabled"}` + 최상위 `reasoning_effort: "low"`. glm-5.3-flash는 thinking 비활성 불가, effort 미지정 시 기본값 max(심층)로 동작 |
 | 인증 | Bearer 토큰 — Rails credentials `zai.api_key` 에서만 읽음 (AI-002) |
-| 타임아웃 | 60초 (AI-004) |
+| 타임아웃 | 120초 (AI-004) — 2026-12-22 실측: FIT-002 상세 생성이 60초 초과(60.0초 ReadTimeout), 120초에서 성공 → 60→120 변경 |
 | 응답 형식 | JSON 객체 강제 프롬프트 + 파싱 (AI-005) |
 
 **credentials 키 구조** (`config/credentials.yml.enc` — 평문 커밋 금지):
@@ -234,7 +234,7 @@ CLUB_TYPES = { driver: "드라이버", fairway_wood: "우드", utility: "유틸�
 MODEL          = "glm-5.3-flash"
 THINKING_LEVEL = "low"
 DEFAULT_BASE_URL = "https://api.z.ai/api/paas/v4/chat/completions"
-TIMEOUT        = 60
+TIMEOUT        = 120
 ```
 
 ---

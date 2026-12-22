@@ -10,12 +10,12 @@ module Zai
     MODEL = "glm-5.3-flash" # AI-001 고정 — 변경 금지
     THINKING_LEVEL = "low" # AI-001 고정 — 변경 금지
     DEFAULT_BASE_URL = "https://api.z.ai/api/paas/v4/chat/completions"
-    TIMEOUT = 60 # AI-004 타임아웃 (PRD §6: 60초)
+    TIMEOUT = 120 # AI-004 타임아웃 (PRD §6: 120초 — FIT-002 상세 생성이 60초 초과 실측으로 변경)
 
-    # thinking 설정을 상수화한 이유: PRD §6 L136이 "구현 시점 ZAI 공식 문서의
-    # thinking/reasoning 파라미터로 반영"을 요구하며, 파라미터 형식이 문서에 따라
-    # 바뀔 수 있으므로 한 곳에서만 관리한다.
-    THINKING_PARAM = { "type" => "enabled", "value" => THINKING_LEVEL }.freeze
+    # thinking 설정을 상수화한 이유: glm-5.3-flash는 thinking이 항상 켜지며 비활성이 불가하다(ZAI 공식 문서).
+    # effort는 최상위 reasoning_effort(low/high/max, 기본값 max)로만 지정한다 —
+    # thinking 내부 value 필드는 유효하지 않아 무시되고 max로 동작해 생성이 수 분 걸렸던 실측 사례가 있다.
+    THINKING_PARAM = { "type" => "enabled" }.freeze
 
     # 네트워크/타임아웃 오류 (서비스가 ERR-AI-003으로 매핑)
     class ConnectionError < StandardError; end
@@ -69,7 +69,8 @@ module Zai
       {
         model: MODEL,
         messages: messages,
-        thinking: THINKING_PARAM
+        thinking: THINKING_PARAM,
+        reasoning_effort: THINKING_LEVEL # AI-001 thinking low — 최상위 파라미터로만 유효
       }.to_json
     end
   end

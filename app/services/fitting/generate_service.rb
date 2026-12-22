@@ -60,7 +60,11 @@ module Fittings
     end
 
     def request_fitting
-      @client.chat(messages: [ system_message, user_message ])
+      # role/content 해시 배열로 감싸지 않으면 API가 400을 반환한다(문자열 배열은 스키마 위반)
+      @client.chat(messages: [
+                     { role: "system", content: system_message },
+                     { role: "user", content: user_message }
+                   ])
     end
 
     def valid_response?(response)
