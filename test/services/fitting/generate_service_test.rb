@@ -163,6 +163,12 @@ module Fitting
       refute_includes user_msg, "김철수"
     end
 
+    test "case11c: system prompt instructs swing weight in specs (FIT-002)" do
+      service = Fittings::GenerateService.new(@session)
+
+      assert_includes service.send(:system_message), "스윙 웨이트"
+    end
+
     private
 
     def valid_attributes

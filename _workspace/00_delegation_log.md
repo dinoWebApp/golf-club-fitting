@@ -87,3 +87,31 @@
 | 6 | golf-club-fitting-developer-lite (재호출) | 인트로 문구 1줄 수정 ("7가지"→"8가지") | 완료 — rubocop 0 유지, 예상 실패 33건 변화 없음 (03_implementation.md "Phase 6 반영") |
 | 7 | golf-club-fitting-tester-lite | 테스트 갱신(valid_params·fixtures·create! 헬퍼에 golfer_name) + INPUT-009 4건 + 통합 3건 + 프라이버시 회귀 1건 신규 | **PASS** — **68 runs / 417 assertions / 0 failures**(기존 33건 전부 해소), rubocop 0 offenses, 소스 1줄 미수정. 코드 버그 0건 (07_test_report.md) |
 | 8 | 오케스트레이터 | 웹 부팅 + 헬스체크 | 성공 — /up 200, /login 200, WARN/ERROR 0건 (08_run_report.md) |
+
+---
+
+## 작업 6: AI 생성 비동기 전환 (운영 524 근본 해소) — 절약 모드(lite) + 운영 재배포
+
+배경: 운영 동기 실행(37~170초)이 Cloudflare 프록시 타임아웃(~100초)에 걸쳐 524 발생(사용자 실측, 세션 데이터는 서버에 무손실 저장 확인). 승인 후 파이프라인 진행. 산출물: `_workspace/async-generation/`.
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 2 | 오케스트레이터 | PRD §4.1·§4.2·§5 비동기 재설계 현행화 + AGENTS.md app/jobs | 완료 (02_prd_update.md) |
+| 3 | golf-club-fitting-developer-lite | FittingGenerationJob + create 즉시 리다이렉트 + pending 폴링 화면 | 완료 — perform_now 실호출 completed·6행. rubocop 0. 테스트 2건 예상 실패(case13/14 동기 가정) |
+| 5 | golf-club-fitting-reviewer-lite | Turbo 소스 3중 대조 실증 | **CHANGES_REQUESTED** — BLOCKER: `turbo-refresh-interval`은 Turbo 미지원 메타(브리핑 오류, 리뷰어 실증) → 브로드캐스트 방식 지시. WARNING: 잡 파라미터·역직렬화, 서비스 미흡수 예외 → 안전망을 이번 범위로 흡수(오케스트레이터 결정) (05_review.md) |
+| 6 | golf-club-fitting-developer-lite (재호출) | turbo_stream_from 구독 + broadcast_refresh + discard_on + 잡 안전망 rescue | 완료 — rubocop 0, 실패 2건 유지 (03 "Phase 6 반영") |
+| 7 | golf-club-fitting-tester-lite | case13/14 비동기 갱신 + 잡 4케이스(큐잉·성공·안전망·폐기) | **PASS** — 72 runs / 437 assertions / 0 failures, 코드 버그 0건 (07_test_report.md) |
+| 8 | 오케스트레이터 | bin/ci 재통과 + 부팅 검증 | 성공 — /up 200, WARN 0 (08_run_report.md) |
+| 배포 | 오케스트레이터 | 커밋 25cb08a push → kamal deploy(22.7초 증분) → 검증 | 성공 — 공용 자원 무변경, 프록시 등록 유지, 공개 /up 200 |
+| 운영 e2e | 오케스트레이터 | perform_later → 운영 Solid Queue 실행 → 폴링 | **성공 — 47초 후 completed·6행**(broadcast 포함), 스모크 세션 정리, 런타임 오류 0 |
+
+---
+
+## 작업 7: 피팅 결과에 스윙 웨이트 제공 (프롬프트 방식) — Standard, 절약 모드(lite)
+
+산출물 위치: `_workspace/swing-weight/`. 승인 완료(2026-12-23, A안 선택 — 스키마 무변경), Phase 2 완료 — PRD §6 스키마 예시·FIT-002 구현 전 반영.
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | system_message에 스윙 웨이트 스키마 예시+안내 문구(완화 표현) + case11c 회귀 테스트 | 완료 — 73 runs green, rubocop 0 offenses (03_implementation.md) |
+| 5 | golf-club-fitting-reviewer-lite | PRD 정합·검증 로직 불변·표시 경로·테스트 적절성 | **APPROVED** — 스윙 웨이트 누락이 세션 실패로 이어지지 않음 실증, 뷰 무변경 커버 확인. 경미 비고: 안내 문구 단독 삭제 부분 회귀는 미커버(스키마 예시가 핵심이므로 충분) (05_review.md) |
