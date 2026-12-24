@@ -177,6 +177,14 @@ module Fitting
       assert_includes system_msg, "절대 제시하지 마세요"
     end
 
+    test "case11f: system prompt requires per-loft swing weight for multi-loft entries (FIT-002)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      assert_includes system_msg, "로프트별"
+      assert_includes system_msg, "스윙 웨이트(58°)"
+    end
+
     test "case11e: system prompt requires English original notation for brand/model/spec values (FIT-002)" do
       service = Fittings::GenerateService.new(@session)
 

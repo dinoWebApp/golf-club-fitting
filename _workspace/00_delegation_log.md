@@ -115,3 +115,15 @@
 |---|---|---|---|
 | 3 | golf-club-fitting-developer-lite | system_message에 스윙 웨이트 스키마 예시+안내 문구(완화 표현) + case11c 회귀 테스트 | 완료 — 73 runs green, rubocop 0 offenses (03_implementation.md) |
 | 5 | golf-club-fitting-reviewer-lite | PRD 정합·검증 로직 불변·표시 경로·테스트 적절성 | **APPROVED** — 스윙 웨이트 누락이 세션 실패로 이어지지 않음 실증, 뷰 무변경 커버 확인. 경미 비고: 안내 문구 단독 삭제 부분 회귀는 미커버(스키마 예시가 핵심이므로 충분) (05_review.md) |
+
+---
+
+## 작업 8: 브랜드·스펙 영문 원문 표기 — Standard, 절약 모드(lite)
+
+산출물 위치: `_workspace/english-notation/`. 승인 완료(2026-12-24), Phase 2 완료 — PRD FIT-002 표기 규칙 구현 전 반영 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | system_message 표기 규칙(값=영문 원문·키·근거=한국어) + 스키마 예시 영문화 + case11e | 완료 — 75 runs green, rubocop 0 offenses (03_implementation.md) |
+| 5 | golf-club-fitting-reviewer-lite | PRD 정합·기존 규칙 충돌(FIT-005 브랜드 나열 vs 표기 규칙)·JSON 영향·테스트 적절성 | **APPROVED** — 애프터마켓 브랜드 나열은 선택 제약이라 모순 없음, 경미 비고 1건(수정 불요) (05_review.md) |
+| 배포 | 오케스트레이터 | 커밋 8d483e3 push → kamal deploy(23.9초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |
