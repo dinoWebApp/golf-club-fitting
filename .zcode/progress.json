@@ -1,12 +1,13 @@
 {
   "project": "golf-club-fitting",
-  "updatedAt": "2026-12-23T09:05:00+09:00",
+  "updatedAt": "2026-12-24T09:10:00+09:00",
   "currentPhase": "phase_3",
   "pipeline": "standard",
-  "task": "피팅 결과에 스윙 웨이트 제공 (프롬프트 방식, Standard) — Phase 2 완료·구현 진행",
+  "task": "샤프트 애프터마켓 한정 (FIT-005, Standard) — Phase 2 완료·구현 진행",
   "history": [
-    "2026-12-22 하네스 최초 구성 + AUTH/피팅모델/AI·FIT·테스트 3개 파이프라인 + 실호출 버그 2건 + 이름 기능(golfer_name) 완주",
-    "2026-12-22 운영 서버 첫 배포 (kgj@100.98.162.61, Kamal 2.12.0, golf-club-fitting.tgolshop.co.kr, 커밋 378f1bb) + server-ops 대장 갱신 + 백업 크론",
-    "2026-12-22 운영 524 근본 해소 — AI 생성 비동기 전환(Solid Queue+Turbo 스트림) 파이프라인 완주 후 재배포(25cb08a), 운영 e2e 실측 47초 completed. 커밋 미완료분 없음(전부 push됨)"
+    "2026-12-22 하네스 최초 구성 + AUTH/피팅모델/AI·FIT·테스트 3개 파이프라인 + 실호출 버그 2건 + 이름 기능 완주",
+    "2026-12-22 운영 서버 첫 배포 (golf-club-fitting.tgolshop.co.kr, 378f1bb) + server-ops 대장 갱신 + 백업 크론",
+    "2026-12-22 운영 524 근본 해소 — AI 생성 비동기 전환(Solid Queue+Turbo 스트림) 후 재배포(25cb08a), 운영 e2e 47초 completed 실측",
+    "2026-12-23 스윙 웨이트 제공(프롬프트 방식, Standard) 완주 — 리뷰 APPROVED, 73 runs green, 운영 배포(98eb764, /up 200)"
   ]
 }

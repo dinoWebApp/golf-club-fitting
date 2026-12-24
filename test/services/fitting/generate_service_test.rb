@@ -169,6 +169,14 @@ module Fitting
       assert_includes service.send(:system_message), "스윙 웨이트"
     end
 
+    test "case11d: system prompt limits shafts to aftermarket fitting shafts (FIT-005)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      assert_includes system_msg, "애프터마켓"
+      assert_includes system_msg, "절대 제시하지 마세요"
+    end
+
     private
 
     def valid_attributes

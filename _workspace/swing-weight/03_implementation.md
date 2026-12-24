@@ -17,3 +17,9 @@ user_message, request_fitting, 서비스 나머지, lib/zai/client.rb, 모델, �
 
 ## 미해결 사항
 없음. Reviewer 검증 대기.
+
+## 샤프트 한정(FIT-005) 반영 (2026-12-24, Standard)
+
+- `app/services/fitting/generate_service.rb` — system_message에 애프터마켓 피팅샤프트 한정 규칙(브랜드 예시 9개 + 순정·스톡 금지) 및 근거 서술 강화(플렉스·중량·킥포인트 vs 입력값) 추가, 스키마 예시 `"샤프트": "후지쿠라 벨로코어 6R"` 교체. user_message/request_fitting/완결성 검증/ZAI 클라이언트/뷰는 미수정.
+- `test/services/fitting/generate_service_test.rb` — case11d 회귀 1건 신규("애프터마켓"·금지 문구 단언).
+- 검증: rubocop 47 files no offenses, bin/rails test 74 runs / 443 assertions / 0 failures (AI 실호출 없음).
