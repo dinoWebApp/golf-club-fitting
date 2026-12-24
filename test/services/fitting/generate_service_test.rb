@@ -177,6 +177,14 @@ module Fitting
       assert_includes system_msg, "절대 제시하지 마세요"
     end
 
+    test "case11e: system prompt requires English original notation for brand/model/spec values (FIT-002)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      assert_includes system_msg, "영문 원문"
+      assert_includes system_msg, "번역·한글 음역 금지"
+    end
+
     private
 
     def valid_attributes

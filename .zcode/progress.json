@@ -1,9 +1,9 @@
 {
   "project": "golf-club-fitting",
-  "updatedAt": "2026-12-24T09:10:00+09:00",
+  "updatedAt": "2026-12-24T10:00:00+09:00",
   "currentPhase": "phase_3",
   "pipeline": "standard",
-  "task": "샤프트 애프터마켓 한정 (FIT-005, Standard) — Phase 2 완료·구현 진행",
+  "task": "브랜드·스펙 영문 원문 표기 (Standard) — Phase 2 완료·구현 진행",
   "history": [
     "2026-12-22 하네스 최초 구성 + AUTH/피팅모델/AI·FIT·테스트 3개 파이프라인 + 실호출 버그 2건 + 이름 기능 완주",
     "2026-12-22 운영 서버 첫 배포 (golf-club-fitting.tgolshop.co.kr, 378f1bb) + server-ops 대장 갱신 + 백업 크론",

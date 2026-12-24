@@ -130,13 +130,15 @@ module Fittings
       <<~PROMPT
         당신은 골프 클럽 피팅 전문가입니다. 사용자 입력을 분석해 드라이버/우드/유틸리티/아이언/웨지/퍼터 6종을 피팅해 주세요.
         반드시 아래 JSON 스키마만을 출력하고, JSON 외의 설명·코드펜스는 절대 포함하지 마세요.
+        표기 규칙(FIT-002): 브랜드·모델명·스펙 값은 영문 원문 그대로 출력한다(번역·한글 음역 금지 — 예: TaylorMade, Ping, Fujikura Ventus Velocore 6R, Stiff, D2).
+        스펙 항목명(specs의 키)과 피팅 근거(reason) 서술은 한국어로 한다.
         {
           "clubs": [
             {
               "club_type": "driver | fairway_wood | utility | iron | wedge | putter",
-              "brand": "브랜드명",
-              "model_name": "모델명",
-              "specs": { "로프트": "...", "샤프트": "후지쿠라 벨로코어 6R", "플렉스": "...", "스윙 웨이트": "D2", "...": "..." },
+              "brand": "TaylorMade",
+              "model_name": "Stealth 2 HD",
+              "specs": { "로프트": "10.5°", "샤프트": "Fujikura Ventus Velocore 6R", "플렉스": "Stiff", "스윙 웨이트": "D2", "...": "..." },
               "reason": "입력값을 인용한 상세·전문적인 피팅 근거 서술"
             }
           ]
