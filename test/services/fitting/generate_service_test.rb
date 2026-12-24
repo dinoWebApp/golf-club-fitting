@@ -181,8 +181,18 @@ module Fitting
       service = Fittings::GenerateService.new(@session)
 
       system_msg = service.send(:system_message)
-      assert_includes system_msg, "로프트별"
+      assert_includes system_msg, "개별 스펙 키"
       assert_includes system_msg, "스윙 웨이트(58°)"
+    end
+
+    test "case11g: system prompt requires per-club spec keys for iron set entries (FIT-002)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      assert_includes system_msg, "길이(5I)"
+      assert_includes system_msg, "길이(PW)"
+      assert_includes system_msg, "스윙 웨이트(PW)"
+      assert_includes system_msg, "라이(5I)"
     end
 
     test "case11e: system prompt requires English original notation for brand/model/spec values (FIT-002)" do

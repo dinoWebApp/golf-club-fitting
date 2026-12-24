@@ -1,15 +1,16 @@
 {
   "project": "golf-club-fitting",
-  "updatedAt": "2026-12-24T11:00:00+09:00",
+  "updatedAt": "2026-12-24T12:00:00+09:00",
   "currentPhase": "phase_3",
   "pipeline": "standard",
-  "task": "로프트별 스윙 웨이트 (Standard) — Phase 2 완료·구현 진행",
+  "task": "아이언 세트 클럽별 길이·스윙 웨이트 (Standard) — Phase 2 완료·구현 진행",
   "history": [
     "2026-12-22 하네스 최초 구성 + AUTH/피팅모델/AI·FIT·테스트 3개 파이프라인 + 실호출 버그 2건 + 이름 기능 완주",
     "2026-12-22 운영 서버 첫 배포 (golf-club-fitting.tgolshop.co.kr, 378f1bb) + server-ops 대장 갱신 + 백업 크론",
     "2026-12-22 운영 524 근본 해소 — AI 생성 비동기 전환(Solid Queue+Turbo 스트림) 후 재배포(25cb08a), 운영 e2e 47초 completed 실측",
     "2026-12-23 스윙 웨이트 제공(프롬프트 방식, Standard) 완주 — 리뷰 APPROVED, 운영 배포(98eb764)",
     "2026-12-24 샤프트 애프터마켓 한정(FIT-005, Standard) + 젬 취약점 4건 해소(kamal 2.13.0·bootsnap·rdoc) — 운영 배포(244ab73), 프록시 v0.10.5 실측(사용자 정정)으로 server-ops 문서 갱신",
-    "2026-12-24 브랜드·스펙 영문 원문 표기(Standard) 완주 — 리뷰 APPROVED, 운영 배포(8d483e3, /up 200). 모든 커밋 push 완료"
+    "2026-12-24 브랜드·스펙 영문 원문 표기(Standard) 완주 — 운영 배포(8d483e3)",
+    "2026-12-24 로프트별 스윙 웨이트(Standard) 완주 — 리뷰 APPROVED, 운영 배포(4f4ed46, /up 200). 모든 커밋 push 완료"
   ]
 }
