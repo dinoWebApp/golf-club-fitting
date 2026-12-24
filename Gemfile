@@ -34,8 +34,9 @@ gem "solid_cable"
 gem "bootsnap", require: false
 
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
-# 운영 서버 공용 kamal-proxy가 v0.9.2라 2.12.0으로 고정한다(운영 서버 DEPLOY_CONVENTION.md §9)
-gem "kamal", "2.12.0", require: false
+# kamal 2.13.0 — High 취약점(GHSA-4php-9m4f-pxp7) 패치 버전. 공용 프록시는 이미 v0.10.5로
+# 실행 중(2026-12-24 실측)이라 2.13.0의 최소 프록시 요구(v0.10.5)도 충족해 무중단 배포 가능
+gem "kamal", "2.13.0", require: false
 
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
