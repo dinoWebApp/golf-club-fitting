@@ -1,0 +1,11 @@
+<%# 스펙 key-value 2열 표 — 라벨·값 쌍 배열([[라벨, 값], ...])을 받아 렌더 %>
+<table class="w-full text-sm">
+  <tbody class="divide-y divide-stone-100">
+    <% rows.each do |key, value| %>
+      <tr>
+        <th scope="row" class="w-2/5 py-2 text-left font-medium text-stone-500"><%= key %></th>
+        <td class="py-2 text-stone-900"><%= value %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

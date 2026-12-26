@@ -8,6 +8,25 @@ module FittingsHelper
     end
   end
 
+  # 세트 개별 스펙 키(예: "길이(5I)", "스윙 웨이트(58°)")를 접미 식별자로 분류한다 —
+  # UI-002 탭 UX: common(접미 없는 공통 스펙) + clubs(클럽별 그룹). 삽입 순서 보존.
+  def grouped_specs(specs)
+    common = []
+    clubs = {}
+
+    specs.each do |key, value|
+      if (match = key.to_s.match(/\A(.+)\(([^()]+)\)\z/))
+        identifier = match[2]
+        clubs[identifier] ||= []
+        clubs[identifier] << [ match[1], value ]
+      else
+        common << [ key.to_s, value ]
+      end
+    end
+
+    { common: common, clubs: clubs }
+  end
+
   # 검증 에러가 있는 필드의 입력 스타일 — ERR-INPUT-001 인라인 표시 보조
   def field_class(record, attribute)
     base = "w-full rounded-lg border px-3.5 py-2.5 text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2"

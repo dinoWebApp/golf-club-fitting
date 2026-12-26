@@ -184,6 +184,70 @@ class FittingFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "필수 입력입니다"
   end
 
+  # UI-002 세트 개별 스펙 UX — 클럽 그룹 2개 이상이면 탭 UI, 그 외 단일 표(하위 호환)
+  test "case23: set-type specs render tab UI with tablist, per-club tabs, panels and common section" do
+    session = FittingSession.create!(valid_params.merge(status: :completed, ai_model: "glm-5.3-flash"))
+    session.club_fittings.create!(
+      club_type: "iron", brand: "I-Brand", club_model_name: "I-Model",
+      specs: {
+        "샤프트" => "Fujikura Velocore 6R",
+        "길이(5I)" => "38.5\"", "길이(6I)" => "38.0\"",
+        "토크(5I)" => "3.4", "CPM(5I)" => "258(측정 조건에 따른 추정치)",
+        "스윙 웨이트(50°)" => "D4"
+      },
+      reason: "세트 근거", position: 4
+    )
+
+    get fitting_path(session)
+    assert_response :success
+
+    assert_includes response.body, 'role="tablist"'
+    assert_match(/role="tab"[^>]*>\s*5I\s*<\/button>/, response.body)
+    assert_match(/role="tab"[^>]*>\s*6I\s*<\/button>/, response.body)
+    assert_match(/role="tab"[^>]*>\s*50°\s*<\/button>/, response.body)
+    assert_includes response.body, 'role="tabpanel"'
+    assert_includes response.body, "세트 공통"
+    assert_includes response.body, "Fujikura Velocore 6R"
+    assert_includes response.body, "spec-tabs"
+  end
+
+  test "case24: first set tab is active (aria-selected true) and others inactive" do
+    session = FittingSession.create!(valid_params.merge(status: :completed, ai_model: "glm-5.3-flash"))
+    session.club_fittings.create!(
+      club_type: "wedge", brand: "W-Brand", club_model_name: "W-Model",
+      specs: { "길이(50°)" => "35.5\"", "길이(58°)" => "35.0\"" },
+      reason: "웨지 세트 근거", position: 5
+    )
+
+    get fitting_path(session)
+    assert_response :success
+
+    first_tab = response.body.match(/<button[^>]*aria-selected="([^"]*)"[^>]*>\s*50°\s*<\/button>/)
+    assert_not_nil first_tab, "첫 탭(50°)이 존재해야 한다"
+    assert_equal "true", first_tab[1], "첫 탭은 aria-selected=true여야 한다"
+
+    second_tab = response.body.match(/<button[^>]*aria-selected="([^"]*)"[^>]*>\s*58°\s*<\/button>/)
+    assert_not_nil second_tab
+    assert_equal "false", second_tab[1], "두 번째 탭은 aria-selected=false여야 한다"
+  end
+
+  test "case25: single-club (legacy) specs render plain table without tab markup" do
+    session = FittingSession.create!(valid_params.merge(status: :completed, ai_model: "glm-5.3-flash"))
+    session.club_fittings.create!(
+      club_type: "driver", brand: "D-Brand", club_model_name: "D-Model",
+      specs: { "로프트" => "10.5", "샤프트" => "Stiff" },
+      reason: "드라이버 근거", position: 1
+    )
+
+    get fitting_path(session)
+    assert_response :success
+
+    assert_not_includes response.body, 'role="tablist"'
+    assert_not_includes response.body, "세트 공통"
+    assert_includes response.body, "로프트"
+    assert_includes response.body, "10.5"
+  end
+
   private
 
   def valid_params

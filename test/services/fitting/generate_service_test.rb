@@ -222,6 +222,20 @@ module Fitting
       assert_includes user_msg, "볼 스피드"
     end
 
+    test "case11j: system prompt mandates per-club torque/CPM/kick point keys with mandatory CPM (2026-12-26 확장)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+
+      assert_includes system_msg, "클럽별 개별 스펙 키"
+      assert_includes system_msg, "토크(5I)"
+      assert_includes system_msg, "CPM(5I)"
+      assert_includes system_msg, "킥 포인트(5I)"
+      # CPM은 클럽마다 필수 — 소스 문구는 "반드시 제시한다"(필수와 동일 의미로 사용)
+      assert_includes system_msg, "CPM은 각 클럽"
+      assert_includes system_msg, "반드시 제시한다"
+    end
+
     private
 
     def valid_attributes

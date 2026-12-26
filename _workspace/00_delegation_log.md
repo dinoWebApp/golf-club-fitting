@@ -179,3 +179,11 @@
 | 5 | golf-club-fitting-reviewer-lite | PRD 정합·기존 규칙 충돌·완화 표현·테스트 적절성(+brakeman 재확인) | **APPROVED** — 4종 누락이 세션 실패로 이어지지 않음 코드 확인. WARNING 1건(4종 안내에 "생략 가능" 문구 부재 → 환각 값 채움 위험) → Phase 6로 흡수 (05_review.md) |
 | 6 | golf-club-fitting-developer-lite (재호출) | "공개 스펙을 확인할 수 없는 항목은 추측으로 채우지 말고 생략하세요" 문구 추가 | 완료 — rubocop 0, 84 runs 유지 (03 "Phase 6 반영") |
 | 배포 | 오케스트레이터 | 커밋 41184d1 push → kamal deploy(26.1초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |
+
+---
+
+## 작업 13: 킥 포인트 영문 원문 표기 — Fast, 메인 직접 수행
+
+| 건 | 내용 | 결과 |
+|---|---|---|
+| Fast | system_message 킥 포인트 예시 "중·중고·선단" → "High Tip/Mid Tip/Low Tip(영문 원문)" — 운영 실측 제보(모델이 "중고"로 출력해 중고품으로 읽힘) | 완료 — rubocop 0, 84 runs green, bin/ci 통과, 커밋 138a825 push → kamal deploy(22.9초) → 공개 /up 200 |
