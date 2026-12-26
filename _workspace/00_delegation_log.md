@@ -214,3 +214,14 @@
 | 5 | golf-club-fitting-reviewer-lite | 50° vs ° 구분·운영 혼합 데이터 호환·누락된 단위 괄호 정리 확인 | **APPROVED** — 후속 권고: 킥 포인트 값 예시 괄호 → 모델 키 복사 시 "High Tip" 가짜 탭 가능(단위 목록 밖 방어 불가) (05_review.md) |
 | 6 | golf-club-fitting-developer-lite (재호출) | 킥 포인트 안내 문구 괄호 제거( High Tip/Mid Tip/Low Tip 등 영문 원문 ) | 완료 — 96 runs 유지, 세트 개별 키 허용 접미 무변경 |
 | 배포 | 오케스트레이터 | 커밋 001199e push(단위 방어+프롬프트 규칙+괄호 제거 포함) → kamal deploy(25.9초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200. 기존 피팅(id=27 등 단위 괄호 키)은 helper 방어로 즉시 정상 렌더링 |
+
+---
+
+## 작업 15: 킥 포인트 필수화 — Standard, 절약 모드(lite)
+
+산출물 위치: `_workspace/unit-key-bug/`(03 말미). 승인 완료(2026-12-26 — 운영 실측 제보: 동일 샤프트 세트에서 킥 포인트가 일부 클럽에만 표시), PRD FIT-002 킥 포인트 필수 전환 구현 전 반영.
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite (재호출) | system_message 분리 — 무게·토크·CPM은 기존 생략 허용 유지, 킥 포인트는 생략 금지·클럽별 반드시 제시(동일 샤프트 모델 세트는 동일 값) + case11j 회귀 | 완료 — 97 runs green, rubocop 0 offenses. 경미: case11j 이름 중복 존재(기능 무관) |
+| 배포 | 오케스트레이터 | 커밋 9bb663d push → kamal deploy(23.8초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |

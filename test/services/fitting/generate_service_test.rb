@@ -213,6 +213,14 @@ module Fitting
       assert_includes system_msg, "반드시 제시"
     end
 
+    test "case11l: system prompt mandates 7-piece iron set including 4I (FIT-002)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      assert_includes system_msg, "7개"
+      assert_includes system_msg, "4I·5I·6I·7I·8I·9I·PW"
+    end
+
     test "case11k: system prompt forbids unit parentheses in spec keys (FIT-002 2026-12-26 보강)" do
       service = Fittings::GenerateService.new(@session)
 
