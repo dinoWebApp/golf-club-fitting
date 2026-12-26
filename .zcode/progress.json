@@ -1,9 +1,9 @@
 {
   "project": "golf-club-fitting",
-  "updatedAt": "2026-12-26T12:15:00+09:00",
+  "updatedAt": "2026-12-26T13:15:00+09:00",
   "currentPhase": "phase_3",
   "pipeline": "standard",
-  "task": "스펙 키 단위 괄호 오인 버그 수정 (Standard) — Phase 2 완료·구현 진행",
+  "task": "킥 포인트 필수화 (Standard) — Phase 2 완료·구현 진행",
   "history": [
     "2026-12-22 하네스 최초 구성 + AUTH/피팅모델/AI·FIT·테스트 3개 파이프라인 + 실호출 버그 2건 + 이름 기능 완주",
     "2026-12-22 운영 서버 첫 배포 (golf-club-fitting.tgolshop.co.kr, 378f1bb) + server-ops 대장 갱신 + 백업 크론",
@@ -16,7 +16,7 @@
     "2026-12-26 볼 스피드 입력 추가(INPUT-010, Full) 완주 — 운영 배포(aed1c0b, 마이그레이션 적용·기존 데이터 무손실)",
     "2026-12-26 샤프트 정량 스펙(CPM·무게·킥 포인트·토크, Standard) 완주 — 운영 배포(41184d1)",
     "2026-12-26 킥 포인트 영문 원문 표기(Fast) 완주 — 운영 배포(138a825)",
-    "2026-12-26 세트 클럽별 탭 UX + 토크·CPM·킥 포인트 클럽별 제시(Full) 완주 — 리뷰 APPROVED, 93 runs green, 운영 배포(99967b7, /up 200). 모든 커밋 push 완료",
-    "2026-12-26 스펙 키 단위 괄호 오인 버그 수정(Standard) 시작 — 운영 실측 제보(g·° 가짜 탭), Phase 2 완료(PRD FIT-002 표기 규칙 보강)"
+    "2026-12-26 세트 클럽별 탭 UX + 토크·CPM·킥 포인트 클럽별 제시(Full) 완주 — 운영 배포(99967b7)",
+    "2026-12-26 스펙 키 단위 괄호 오인 버그 수정 + 킥 포인트 괄호 제거(Standard+Phase 6) 완주 — 리뷰 APPROVED, 96 runs green, 운영 배포(001199e, /up 200). 모든 커밋 push 완료"
   ]
 }

@@ -205,6 +205,14 @@ module Fitting
       assert_includes system_msg, "토크"
     end
 
+    test "case11j: system prompt mandates kick point per club — no omission allowed (FIT-002)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      assert_includes system_msg, "킥 포인트는 생략하지 말고"
+      assert_includes system_msg, "반드시 제시"
+    end
+
     test "case11k: system prompt forbids unit parentheses in spec keys (FIT-002 2026-12-26 보강)" do
       service = Fittings::GenerateService.new(@session)
 

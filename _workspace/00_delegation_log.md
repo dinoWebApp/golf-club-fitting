@@ -201,3 +201,16 @@
 | 7 | golf-club-fitting-tester-lite | helper 단위 5건 + 통합 3건(탭 UI·aria·레거시 하위 호환) + 프롬프트 회귀 1건 | **PASS** — 93 runs / 572 assertions / 0 failures, 코드 버그 0건(저심각: grouped_specs nil 가드 부재 — 뷰에서 방어, 테스트로 현행 고정) (07_test_report.md) |
 | 8 | 오케스트레이터 | bin/ci 재통과 + 부팅 검증 | 성공 — /up 200, WARN 0 |
 | 배포 | 오케스트레이터 | 커밋 99967b7 push → kamal deploy(27.3초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |
+
+---
+
+## 작업 14.5: 단위 괄호 오인 버그 수정 + 킥 포인트 괄호 제거 — Standard + Phase 6, 절약 모드(lite)
+
+산출물 위치: `_workspace/unit-key-bug/`. 승인 완료(2026-12-26), Phase 2 완료 — PRD FIT-002 표기 규칙 보강(스펙 키 단위 괄호 금지·단위는 값에) 구현 전 반영 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | grouped_specs UNIT_IDENTIFIERS 방어(단위 정확 일치 → common fail-safe, 50° 클럽 유지) + 프롬프트 단위 괄호 금지 규칙 + 회귀 3건 | 완료 — 96 runs green, rubocop 0 offenses (03_implementation.md) |
+| 5 | golf-club-fitting-reviewer-lite | 50° vs ° 구분·운영 혼합 데이터 호환·누락된 단위 괄호 정리 확인 | **APPROVED** — 후속 권고: 킥 포인트 값 예시 괄호 → 모델 키 복사 시 "High Tip" 가짜 탭 가능(단위 목록 밖 방어 불가) (05_review.md) |
+| 6 | golf-club-fitting-developer-lite (재호출) | 킥 포인트 안내 문구 괄호 제거( High Tip/Mid Tip/Low Tip 등 영문 원문 ) | 완료 — 96 runs 유지, 세트 개별 키 허용 접미 무변경 |
+| 배포 | 오케스트레이터 | 커밋 001199e push(단위 방어+프롬프트 규칙+괄호 제거 포함) → kamal deploy(25.9초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200. 기존 피팅(id=27 등 단위 괄호 키)은 helper 방어로 즉시 정상 렌더링 |
