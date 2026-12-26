@@ -221,6 +221,14 @@ module Fitting
       assert_includes system_msg, "4I·5I·6I·7I·8I·9I·PW"
     end
 
+    test "case11m: system prompt mandates torque per club — no omission allowed (FIT-002)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      assert_includes system_msg, "토크도 생략하지 말고"
+      assert_includes system_msg, "1.5~2.5°"
+    end
+
     test "case11k: system prompt forbids unit parentheses in spec keys (FIT-002 2026-12-26 보강)" do
       service = Fittings::GenerateService.new(@session)
 

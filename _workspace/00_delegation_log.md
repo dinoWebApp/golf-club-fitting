@@ -225,3 +225,16 @@
 |---|---|---|---|
 | 3 | golf-club-fitting-developer-lite (재호출) | system_message 분리 — 무게·토크·CPM은 기존 생략 허용 유지, 킥 포인트는 생략 금지·클럽별 반드시 제시(동일 샤프트 모델 세트는 동일 값) + case11j 회귀 | 완료 — 97 runs green, rubocop 0 offenses. 경미: case11j 이름 중복 존재(기능 무관) |
 | 배포 | 오케스트레이터 | 커밋 9bb663d push → kamal deploy(23.8초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |
+
+---
+
+## 작업 16: 아이언 세트 4I~PW 7개 구성 + Phase 6 후속 정리 — Standard, 절약 모드(lite)
+
+산출물 위치: `_workspace/iron-4i/`. 승인 완료(2026-12-27 — 사용자 요구: 아이언 4번 추가), Phase 2 완료 — PRD FIT-002 아이언 세트 구성 명시(7개)·예시 4I 추가 구현 전 반영 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | system_message 아이언 7개 구성 명시 + 4I 개별 키 예시 + case11l | 완료 — 98 runs green, rubocop 0 offenses (03_implementation.md) |
+| 5 | golf-club-fitting-reviewer-lite | PRD 정합·FIT-001 혼동 여부·회귀 | **CHANGES_REQUESTED** — WARNING 2건(CPM(4I) 예시 262가 길이-주파수 규칙·PRD 예시 역전, PRD §5 잔존 "아이언 5~P") + 권고 2건(중복 예시 행 통합, case11l 단언 강화) (05_review.md) |
+| 6 | golf-club-fitting-developer-lite (재호출) | CPM(4I)→245 교정·중복 예시 행 통합·case11l 전체 시퀀스 단언 강화. PRD §5는 오케스트레이터가 직접 수정 | 완료 — 98 runs green, rubocop 0 offenses (03 "Phase 6 반영") |
+| 배포 | 오케스트레이터 | 커밋 511f06d push → kamal deploy(26.9초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |

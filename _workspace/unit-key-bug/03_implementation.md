@@ -32,3 +32,6 @@
 
 ## 킥 포인트 필수화
 L148 재작성 — 샤프트 무게·토크·CPM은 기존 "공개 스펙 기준 + 확인 불가 시 생략" 유지, 킥 포인트는 별도 문장으로 "생략하지 말고 각 클럽별 반드시 제시(동일 샤프트 모델 세트는 동일 값)" 명시. 회귀 case11j 신규 추가(기존 case11i 무손상). rubocop no offenses, `bin/rails test` 97 runs / 591 assertions / 0 failures.
+
+## 토크 필수화
+L149 재작성 — 생략 허용을 샤프트 무게로 한정하고, 토크는 별도 문장으로 "토크도 생략하지 말고 각 클럽별로 반드시 제시(공개 스펙 기준, 확인 불가 시 추정치 표기 — 스틸 아이언 1.5~2.5° 일반적)" 명시. 회귀 case11m 신규 추가(기존 케이스 무손상). rubocop no offenses, `bin/rails test` 99 runs / 599 assertions / 0 failures.
