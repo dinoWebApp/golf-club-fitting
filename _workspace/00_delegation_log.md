@@ -151,3 +151,18 @@
 | 3 | golf-club-fitting-developer-lite | system_message 세트 개별 스펙 키 규칙 확장(길이(5I) 등 예시) + case11g 신규·case11f 갱신 | 완료 — 77 runs green, rubocop 0 offenses (03_implementation.md) |
 | 5 | golf-club-fitting-reviewer-lite | PRD 정합·표기 규칙 정합·렌더링 경로·테스트 적절성 | **APPROVED** — 키=한국어/값=영문 규칙 정합, 단일 행과 공존 확인. 경미 비고 1건(인치 표기 이중 따옴표 렌더링 — 수정 불요, 골프 표기 관례) (05_review.md) |
 | 배포 | 오케스트레이터 | 커밋 0f06ccc push → kamal deploy(24.9초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |
+
+---
+
+## 작업 11: 볼 스피드 입력 추가 (INPUT-010) — Full, 절약 모드(lite)
+
+산출물 위치: `_workspace/ball-speed/`. 승인 완료(2026-12-26, 범위 30.0~100.0 m/s), Phase 2 완료 — PRD 5곳(§3.1·§4.1·§5·§7.2)·AGENTS.md 구현 전 반영 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | 마이그레이션(nullable decimal 4,1) + INPUT-010 검증(presence·범위·BigDecimal 스텝) + 컨트롤러 + 폼(9가지) + AI 프롬프트 user_message 볼스피드·reason 인용 | 완료 — 마이그레이션 up, rubocop 0 offenses. 테스트 48건 예상 실패(단일 원인) (03_implementation.md) |
+| 5 | golf-club-fitting-reviewer-lite | INPUT-010 경계 실측·nullable 호환·AI 프롬프트 반영·48건 분류 | **CHANGES_REQUESTED** — WARNING 1건: 상세 요약 배지에 볼스피드 누락(FIT-004 완결성) (05_review.md) |
+| 6 | golf-club-fitting-developer-lite (재호출) | summary_items 볼스피드 배지 추가(nil 폴백) + 주석 갱신 | 완료 — rubocop 0, 예상 실패 유지 |
+| 7 | golf-club-fitting-tester-lite | 48건 해소(valid_params·attributes·fixtures 전파) + INPUT-010 3건·프롬프트 회귀·배지·422 신규 | **PASS** — 83 runs / 498 assertions / 0 failures, 코드 버그 0건 (07_test_report.md) |
+| 8 | 오케스트레이터 | bin/ci 재통과 + 부팅 검증 | 성공 — /up 200, WARN 0 |
+| 배포 | 오케스트레이터 | 커밋 aed1c0b push → kamal deploy(36.7초) → 검증 | 성공 — 운영 마이그레이션 20261226000001 적용, 기존 피팅 무손실(볼륨 영속 재확인), 공개 /up 200 |

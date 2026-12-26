@@ -195,6 +195,16 @@ module Fitting
       assert_includes system_msg, "라이(5I)"
     end
 
+    test "case11i: system prompt requires quantitative shaft specs — CPM, weight, kick point, torque (FIT-002)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      assert_includes system_msg, "CPM"
+      assert_includes system_msg, "샤프트 무게"
+      assert_includes system_msg, "킥 포인트"
+      assert_includes system_msg, "토크"
+    end
+
     test "case11e: system prompt requires English original notation for brand/model/spec values (FIT-002)" do
       service = Fittings::GenerateService.new(@session)
 
