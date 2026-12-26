@@ -10,7 +10,7 @@ class FittingSession < ApplicationRecord
   validates :golfer_name, presence: true, length: { maximum: 20, message: "이름은 20자 이하로 입력해 주세요" }
   validates :height_cm, :weight_kg, :age,
             :golf_experience_years, :handicap, :ball_flight,
-            :driver_head_speed_mph, presence: true # INPUT-001
+            :driver_head_speed_mph, :ball_speed_mps, presence: true # INPUT-001
   validates :height_cm, numericality: { only_integer: true, greater_than_or_equal_to: 130,
                                         less_than_or_equal_to: 220,
                                         message: "키는 130~220cm 사이의 정수여야 합니다" } # INPUT-002
@@ -30,9 +30,13 @@ class FittingSession < ApplicationRecord
   validates :driver_head_speed_mph, numericality: { greater_than_or_equal_to: 50,
                                                     less_than_or_equal_to: 150,
                                                     message: "헤드 스피드는 50~150mph 사이여야 합니다" } # INPUT-008 범위
+  validates :ball_speed_mps, numericality: { greater_than_or_equal_to: 30.0,
+                                            less_than_or_equal_to: 100.0,
+                                            message: "볼 스피드는 30~100 m/s 사이여야 합니다" } # INPUT-010 범위
 
   validate :golf_experience_years_step_of_half_year # INPUT-005 단위
   validate :driver_head_speed_mph_step_of_tenth # INPUT-008 단위
+  validate :ball_speed_mps_step_of_tenth # INPUT-010 단위
 
   private
 
@@ -51,5 +55,13 @@ class FittingSession < ApplicationRecord
     return if (driver_head_speed_mph.to_d * 10).to_i == driver_head_speed_mph.to_d * 10
 
     errors.add(:driver_head_speed_mph, "헤드 스피드는 0.1mph 단위로 입력해야 합니다")
+  end
+
+  def ball_speed_mps_step_of_tenth
+    return if ball_speed_mps.blank?
+
+    return if (ball_speed_mps.to_d * 10).to_i == ball_speed_mps.to_d * 10
+
+    errors.add(:ball_speed_mps, "볼 스피드는 0.1 m/s 단위로 입력해야 합니다")
   end
 end

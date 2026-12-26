@@ -203,13 +203,22 @@ module Fitting
       assert_includes system_msg, "번역·한글 음역 금지"
     end
 
+    test "case11h: user prompt includes session ball_speed_mps value (INPUT-010)" do
+      service = Fittings::GenerateService.new(@session)
+
+      user_msg = service.send(:user_message)
+
+      assert_includes user_msg, "72.5"
+      assert_includes user_msg, "볼 스피드"
+    end
+
     private
 
     def valid_attributes
       {
         golfer_name: "김철수",
         height_cm: 175, weight_kg: 80, age: 35, golf_experience_years: 3,
-        handicap: 18.5, ball_flight: "slice", driver_head_speed_mph: 95.0
+        handicap: 18.5, ball_flight: "slice", driver_head_speed_mph: 95.0, ball_speed_mps: 72.5
       }
     end
 

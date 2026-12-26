@@ -7,7 +7,7 @@ class FittingSessionTest < ActiveSupport::TestCase
       golfer_name: "홍길동",
       height_cm: 175, weight_kg: 75, age: 35,
       golf_experience_years: "3.5", handicap: "18.0",
-      ball_flight: "slice", driver_head_speed_mph: "95.0"
+      ball_flight: "slice", driver_head_speed_mph: "95.0", ball_speed_mps: "70.0"
     }
   end
 
@@ -18,7 +18,8 @@ class FittingSessionTest < ActiveSupport::TestCase
   end
 
   test "each required field nil fails with field error" do
-    required = %i[height_cm weight_kg age golf_experience_years handicap ball_flight driver_head_speed_mph]
+    required = %i[height_cm weight_kg age golf_experience_years handicap ball_flight driver_head_speed_mph
+                  ball_speed_mps]
     required.each do |field|
       attrs = valid_attributes.merge(field => nil)
       session = FittingSession.new(attrs)
@@ -139,6 +140,39 @@ class FittingSessionTest < ActiveSupport::TestCase
     # 0.01자리 값은 컬럼 cast에서 scale 1로 반올림되어 무음 보정되므로 거부 케이스가 아니다
     session = FittingSession.new(valid_attributes.merge(driver_head_speed_mph: "100.099"))
     assert_equal BigDecimal("100.1"), session.driver_head_speed_mph
+    assert session.valid?
+  end
+
+  # INPUT-010: 볼 스피드 30.0~100.0, 0.1 m/s 단위
+  test "ball_speed_mps nil and blank fail with presence message" do
+    [ nil, "" ].each do |v|
+      session = FittingSession.new(valid_attributes.merge(ball_speed_mps: v))
+      assert_not session.valid?, "볼 스피드 #{v.inspect}는 거부되어야 한다"
+      assert_includes session.errors[:ball_speed_mps], "필수 입력입니다"
+    end
+  end
+
+  test "ball_speed_mps range boundaries" do
+    assert FittingSession.new(valid_attributes.merge(ball_speed_mps: "30.0")).valid?
+    assert FittingSession.new(valid_attributes.merge(ball_speed_mps: "100.0")).valid?
+    assert FittingSession.new(valid_attributes.merge(ball_speed_mps: "70.05")).valid? # scale 캐스트 → 70.1
+
+    session = FittingSession.new(valid_attributes.merge(ball_speed_mps: "29.9"))
+    assert_not session.valid?
+    assert_includes session.errors[:ball_speed_mps], "볼 스피드는 30~100 m/s 사이여야 합니다"
+
+    session = FittingSession.new(valid_attributes.merge(ball_speed_mps: "100.1"))
+    assert_not session.valid?
+    assert_includes session.errors[:ball_speed_mps], "볼 스피드는 30~100 m/s 사이여야 합니다"
+
+    session = FittingSession.new(valid_attributes.merge(ball_speed_mps: "abc"))
+    assert_not session.valid?
+    assert_includes session.errors[:ball_speed_mps], "볼 스피드는 30~100 m/s 사이여야 합니다"
+  end
+
+  test "ball_speed_mps casts scale beyond tenth to 0.1 step (rounding absorbed)" do
+    session = FittingSession.new(valid_attributes.merge(ball_speed_mps: "70.05"))
+    assert_equal BigDecimal("70.1"), session.ball_speed_mps
     assert session.valid?
   end
 

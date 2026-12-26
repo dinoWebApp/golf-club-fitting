@@ -40,6 +40,6 @@ class FittingsController < ApplicationController
     # form_with model: @fitting_session의 실제 인코딩 키는 fitting_session이다 —
     # fitting 키로 읽으면 브라우저 제출이 ParameterMissing 400이 된다(실측 버그).
     params.expect(fitting_session: [ :golfer_name, :height_cm, :weight_kg, :age, :golf_experience_years,
-                                     :handicap, :ball_flight, :driver_head_speed_mph ])
+                                     :handicap, :ball_flight, :driver_head_speed_mph, :ball_speed_mps ])
   end
 end

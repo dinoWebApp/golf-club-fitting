@@ -166,13 +166,31 @@ class FittingFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "필수 입력입니다"
   end
 
+  # INPUT-010 통합 — 볼스피드 배지 표시(Phase 6 WARNING 회귀) + 누락 422
+  test "case21: creation shows ball speed badge on show input summary" do
+    stub_generate_service(->(session) { session.update!(status: :completed); :success }) do
+      post fittings_path, params: { fitting_session: valid_params }
+    end
+
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "볼스피드 72.5 m/s"
+  end
+
+  test "case22: missing ball_speed_mps renders 422 with range error" do
+    post fittings_path, params: { fitting_session: valid_params.merge(ball_speed_mps: "") }
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "필수 입력입니다"
+  end
+
   private
 
   def valid_params
     {
       golfer_name: "테스트유저",
       height_cm: 175, weight_kg: 80, age: 35, golf_experience_years: "3.0",
-      handicap: "18.5", ball_flight: "slice", driver_head_speed_mph: "95.0"
+      handicap: "18.5", ball_flight: "slice", driver_head_speed_mph: "95.0", ball_speed_mps: "72.5"
     }
   end
 

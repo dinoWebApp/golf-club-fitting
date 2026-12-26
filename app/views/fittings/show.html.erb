@@ -24,7 +24,7 @@
     <p class="mt-1 text-xs text-stone-400"><%= l(@fitting_session.created_at, format: :long) %></p>
   </div>
 
-  <%# 입력값 요약 배지 8개(첫 배지: 피팅 대상자 이름) %>
+  <%# 입력값 요약 배지 9개(첫 배지: 피팅 대상자 이름) %>
   <div class="mb-7 flex flex-wrap gap-2">
     <% summary_items(@fitting_session).each do |item| %>
       <span class="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-stone-600 ring-1 ring-stone-200">

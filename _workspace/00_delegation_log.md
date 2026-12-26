@@ -139,3 +139,15 @@
 | 3 | golf-club-fitting-developer-lite | system_message 로프트별 스윙 웨이트 규칙 + case11f | 완료 — 76 runs green, rubocop 0 offenses (03_implementation.md) |
 | 5 | golf-club-fitting-reviewer-lite | PRD 정합·기존 규칙 충돌·스펙 표 렌더링 경로·테스트 적절성 | **APPROVED** — 해시 키→행 라벨 자연 표시 확인, 기존 단일 형식과 공존, 경미 비고 2건(수정 불요) (05_review.md) |
 | 배포 | 오케스트레이터 | 커밋 4f4ed46 push → kamal deploy(25.0초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |
+
+---
+
+## 작업 10: 아이언 세트 클럽별 스펙 (세트 일반 규칙 확장) — Standard, 절약 모드(lite)
+
+산출물 위치: `_workspace/iron-set-specs/`. 승인 완료(2026-12-24), Phase 2 완료 — PRD FIT-002 보강 문구를 세트 구성 일반 규칙으로 확장 구현 전 반영 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | system_message 세트 개별 스펙 키 규칙 확장(길이(5I) 등 예시) + case11g 신규·case11f 갱신 | 완료 — 77 runs green, rubocop 0 offenses (03_implementation.md) |
+| 5 | golf-club-fitting-reviewer-lite | PRD 정합·표기 규칙 정합·렌더링 경로·테스트 적절성 | **APPROVED** — 키=한국어/값=영문 규칙 정합, 단일 행과 공존 확인. 경미 비고 1건(인치 표기 이중 따옴표 렌더링 — 수정 불요, 골프 표기 관례) (05_review.md) |
+| 배포 | 오케스트레이터 | 커밋 0f06ccc push → kamal deploy(24.9초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |

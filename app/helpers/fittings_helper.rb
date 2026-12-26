@@ -35,7 +35,8 @@ module FittingsHelper
       "구력 #{session.golf_experience_years}년",
       "G핸디 #{session.handicap}",
       "구질 #{FittingSession::BALL_FLIGHTS[session.ball_flight.to_sym]}",
-      "헤드스피드 #{session.driver_head_speed_mph}mph"
+      "헤드스피드 #{session.driver_head_speed_mph}mph",
+      "볼스피드 #{session.ball_speed_mps.presence || '미입력'} m/s" # 기존 행 호환 — nil이면 폴백 문구
     ]
   end
 end
