@@ -42,6 +42,29 @@ class FittingsHelperTest < ActionView::TestCase
     assert_empty result[:clubs]
   end
 
+  test "grouped_specs: unit suffix keys go to common, not fake club tabs (2026-12-26 운영 실측 버그 회귀)" do
+    specs = { "샤프트 무게(g)" => "68", "토크(°)" => "3.4", "로프트(%)" => "10.5" }
+
+    result = grouped_specs(specs)
+
+    # 순수 단위 접미는 클럽 식별자가 아니므로 전부 common 원문 표시(데이터 무손실)
+    assert_equal [ [ "샤프트 무게(g)", "68" ], [ "토크(°)", "3.4" ], [ "로프트(%)", "10.5" ] ], result[:common]
+    assert_empty result[:clubs], "단위 접미로 가짜 탭(g·° 등)이 생겨서는 안 된다"
+  end
+
+  test "grouped_specs: club identifiers keep club grouping — '50°' is not confused with the unit '°'" do
+    specs = { "길이(5I)" => "38.5\"", "스윙 웨이트(50°)" => "D4", "스윙 웨이트(PW)" => "D2.5" }
+
+    result = grouped_specs(specs)
+
+    assert_empty result[:common]
+    # 정확 일치만 단위 판정 — 부분 일치(50° ⊃ °)로 오분류 금지
+    assert_equal %w[5I 50° PW], result[:clubs].keys
+    assert_equal [ [ "길이", "38.5\"" ] ], result[:clubs]["5I"]
+    assert_equal [ [ "스윙 웨이트", "D4" ] ], result[:clubs]["50°"]
+    assert_equal [ [ "스윙 웨이트", "D2.5" ] ], result[:clubs]["PW"]
+  end
+
   test "grouped_specs: empty hash returns empty structure" do
     result = grouped_specs({})
 

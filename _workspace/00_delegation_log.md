@@ -187,3 +187,17 @@
 | 건 | 내용 | 결과 |
 |---|---|---|
 | Fast | system_message 킥 포인트 예시 "중·중고·선단" → "High Tip/Mid Tip/Low Tip(영문 원문)" — 운영 실측 제보(모델이 "중고"로 출력해 중고품으로 읽힘) | 완료 — rubocop 0, 84 runs green, bin/ci 통과, 커밋 138a825 push → kamal deploy(22.9초) → 공개 /up 200 |
+
+---
+
+## 작업 14: 세트 클럽별 탭 UX + 토크·CPM·킥 포인트 클럽별 제시 — Full, 절약 모드(lite)
+
+산출물 위치: `_workspace/set-spec-ux/`. 승인 완료(2026-12-26, 탭 방식), Phase 2 완료 — PRD FIT-002 보강 확장(토크·CPM·킥 포인트 클럽별, CPM 필수)·§5 탭 UX 구현 전 반영 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | system_message 세트 규칙 확장 + grouped_specs 헬퍼 + 탭 UI 분기 + spec_tabs_controller 신규 + _spec_table 추출(uibowl pill 탭 채택) | 완료 — rubocop 0, 84 runs 회귀 없음, tailwindcss:build 성공, 자체 러너로 운영 유사 데이터 분류 확인 (03_implementation.md) |
+| 5 | golf-club-fitting-reviewer-lite | grouped_specs 정규식 러너 실증·aria·ID·Tailwind 토글·하위 호환·84 runs 재실행 | **APPROVED** — 중첩 괄호·빈 괄호 common fail-safe(데이터 무손실), 카드 간 ID 충돌 없음. 관찰 3건 블로킹 미만(키보드 로빙 미구현 등 — 1인 앱 수용) (05_review.md) |
+| 7 | golf-club-fitting-tester-lite | helper 단위 5건 + 통합 3건(탭 UI·aria·레거시 하위 호환) + 프롬프트 회귀 1건 | **PASS** — 93 runs / 572 assertions / 0 failures, 코드 버그 0건(저심각: grouped_specs nil 가드 부재 — 뷰에서 방어, 테스트로 현행 고정) (07_test_report.md) |
+| 8 | 오케스트레이터 | bin/ci 재통과 + 부팅 검증 | 성공 — /up 200, WARN 0 |
+| 배포 | 오케스트레이터 | 커밋 99967b7 push → kamal deploy(27.3초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |

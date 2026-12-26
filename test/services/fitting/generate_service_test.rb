@@ -205,6 +205,15 @@ module Fitting
       assert_includes system_msg, "토크"
     end
 
+    test "case11k: system prompt forbids unit parentheses in spec keys (FIT-002 2026-12-26 보강)" do
+      service = Fittings::GenerateService.new(@session)
+
+      system_msg = service.send(:system_message)
+      assert_includes system_msg, "단위 괄호를 넣지 마세요"
+      assert_includes system_msg, '"샤프트 무게": "68g"'
+      assert_includes system_msg, "단, 클럽 식별자 접미는 금지가 아니다"
+    end
+
     test "case11e: system prompt requires English original notation for brand/model/spec values (FIT-002)" do
       service = Fittings::GenerateService.new(@session)
 

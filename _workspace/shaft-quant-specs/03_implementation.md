@@ -20,3 +20,6 @@ user_message / request_fitting / extract_and_validate_clubs / lib/zai/client.rb 
 
 ## Phase 6 반영
 리뷰 WARNING 1건 반영 — 샤프트 정량 스펙 안내에 "공개 스펙을 확인할 수 없는 항목은 추측으로 채우지 말고 생략" 문구 추가. rubocop no offenses, `bin/rails test` 84 runs / 506 assertions / 0 failures (case11i 포함, 테스트 파일 무접촉).
+
+## Phase 6 반영(킥 포인트 괄호 제거)
+후속 리뷰 관찰 1 흡수 — L146 specs 나열의 `킥 포인트(High Tip/Mid Tip/Low Tip 등 — 영문 원문)` 괄호 제거 → `킥 포인트는 High Tip/Mid Tip/Low Tip 등 영문 원문`(가짜 키 복사 근본 차단). rubocop no offenses, `bin/rails test` 96 runs / 587 assertions / 0 failures.

@@ -1,4 +1,9 @@
 module FittingsHelper
+  # 단위 괄호(`샤프트 무게(g)`, `토크(°)`)의 접미가 클럽 식별자가 아니므로(운영 실측 버그 —
+  # 가짜 탭 생성) 정확 일치하는 순수 단위는 fail-safe로 common 원문 표시한다(데이터 무손실).
+  # 정확 일치만 판정 — `50°` 같은 클럽 식별자는 부분 일치해도 클럽으로 유지.
+  UNIT_IDENTIFIERS = %w[g kg mg ° in inch % lbs oz].freeze
+
   # 상태 배지 공용 색상 — completed=딥그린 / failed=로즈 / pending=스톤
   def status_badge_class(status)
     case status
@@ -15,7 +20,7 @@ module FittingsHelper
     clubs = {}
 
     specs.each do |key, value|
-      if (match = key.to_s.match(/\A(.+)\(([^()]+)\)\z/))
+      if (match = key.to_s.match(/\A(.+)\(([^()]+)\)\z/)) && UNIT_IDENTIFIERS.exclude?(match[2].downcase)
         identifier = match[2]
         clubs[identifier] ||= []
         clubs[identifier] << [ match[1], value ]
