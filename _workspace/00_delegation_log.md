@@ -166,3 +166,16 @@
 | 7 | golf-club-fitting-tester-lite | 48건 해소(valid_params·attributes·fixtures 전파) + INPUT-010 3건·프롬프트 회귀·배지·422 신규 | **PASS** — 83 runs / 498 assertions / 0 failures, 코드 버그 0건 (07_test_report.md) |
 | 8 | 오케스트레이터 | bin/ci 재통과 + 부팅 검증 | 성공 — /up 200, WARN 0 |
 | 배포 | 오케스트레이터 | 커밋 aed1c0b push → kamal deploy(36.7초) → 검증 | 성공 — 운영 마이그레이션 20261226000001 적용, 기존 피팅 무손실(볼륨 영속 재확인), 공개 /up 200 |
+
+---
+
+## 작업 12: 샤프트 정량 스펙(CPM·무게·킥 포인트·토크) 제공 — Standard, 절약 모드(lite)
+
+산출물 위치: `_workspace/shaft-quant-specs/`. 승인 완료(2026-12-26), Phase 2 완료 — PRD FIT-002 스펙 항목에 4종 추가 구현 전 반영 (02_prd_update.md).
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite | system_message specs 안내에 샤프트 무게(g)·토크(°)·킥 포인트·CPM 명시(애프터마켓 공개 스펙 기준·CPM 추정치 정직성) + case11i | 완료 — 84 runs green, rubocop 0 offenses (03_implementation.md) |
+| 5 | golf-club-fitting-reviewer-lite | PRD 정합·기존 규칙 충돌·완화 표현·테스트 적절성(+brakeman 재확인) | **APPROVED** — 4종 누락이 세션 실패로 이어지지 않음 코드 확인. WARNING 1건(4종 안내에 "생략 가능" 문구 부재 → 환각 값 채움 위험) → Phase 6로 흡수 (05_review.md) |
+| 6 | golf-club-fitting-developer-lite (재호출) | "공개 스펙을 확인할 수 없는 항목은 추측으로 채우지 말고 생략하세요" 문구 추가 | 완료 — rubocop 0, 84 runs 유지 (03 "Phase 6 반영") |
+| 배포 | 오케스트레이터 | 커밋 41184d1 push → kamal deploy(26.1초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |

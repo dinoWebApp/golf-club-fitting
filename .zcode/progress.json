@@ -1,9 +1,10 @@
 {
   "project": "golf-club-fitting",
-  "updatedAt": "2026-12-26T10:15:00+09:00",
-  "currentPhase": "phase_3",
-  "pipeline": "standard",
-  "task": "샤프트 정량 스펙(CPM·무게·킥 포인트·토크) 제공 (Standard) — Phase 2 완료·구현 진행",
+  "updatedAt": "2026-12-26T10:45:00+09:00",
+  "currentPhase": "idle",
+  "pipeline": null,
+  "task": null,
+  "parallelTasks": [],
   "history": [
     "2026-12-22 하네스 최초 구성 + AUTH/피팅모델/AI·FIT·테스트 3개 파이프라인 + 실호출 버그 2건 + 이름 기능 완주",
     "2026-12-22 운영 서버 첫 배포 (golf-club-fitting.tgolshop.co.kr, 378f1bb) + server-ops 대장 갱신 + 백업 크론",
@@ -13,6 +14,7 @@
     "2026-12-24 브랜드·스펙 영문 원문 표기(Standard) 완주 — 운영 배포(8d483e3)",
     "2026-12-24 로프트별 스윙 웨이트(Standard) 완주 — 운영 배포(4f4ed46)",
     "2026-12-24 아이언 세트 클럽별 스펙(세트 일반 규칙 확장, Standard) 완주 — 운영 배포(0f06ccc)",
-    "2026-12-26 볼 스피드 입력 추가(INPUT-010, Full) 완주 — 리뷰 WARNING 1건 수정, 83 runs green, 운영 배포(aed1c0b, 마이그레이션 적용·기존 데이터 무손실·/up 200). 모든 커밋 push 완료"
+    "2026-12-26 볼 스피드 입력 추가(INPUT-010, Full) 완주 — 운영 배포(aed1c0b, 마이그레이션 적용·기존 데이터 무손실)",
+    "2026-12-26 샤프트 정량 스펙(CPM·무게·킥 포인트·토크, Standard) 완주 — 리뷰 APPROVED+Phase 6 생략 문구 추가, 운영 배포(41184d1, /up 200). 모든 커밋 push 완료"
   ]
 }
