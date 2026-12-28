@@ -238,3 +238,14 @@
 | 5 | golf-club-fitting-reviewer-lite | PRD 정합·FIT-001 혼동 여부·회귀 | **CHANGES_REQUESTED** — WARNING 2건(CPM(4I) 예시 262가 길이-주파수 규칙·PRD 예시 역전, PRD §5 잔존 "아이언 5~P") + 권고 2건(중복 예시 행 통합, case11l 단언 강화) (05_review.md) |
 | 6 | golf-club-fitting-developer-lite (재호출) | CPM(4I)→245 교정·중복 예시 행 통합·case11l 전체 시퀀스 단언 강화. PRD §5는 오케스트레이터가 직접 수정 | 완료 — 98 runs green, rubocop 0 offenses (03 "Phase 6 반영") |
 | 배포 | 오케스트레이터 | 커밋 511f06d push → kamal deploy(26.9초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |
+
+---
+
+## 작업 17: 토크 필수화 — Standard, 절약 모드(lite)
+
+산출물 위치: `_workspace/unit-key-bug/`(03 말미). 승인 완료(2026-12-26 — 운영 실측 제보: 아이언 4I~PW 피팅에서 토크 전체 누락), PRD FIT-002 토크 생략 금지 전환 구현 전 반영.
+
+| Phase | 에이전트 | 작업 | 결과 |
+|---|---|---|---|
+| 3 | golf-club-fitting-developer-lite (재호출) | system_message 생략 허용 대상을 샤프트 무게로 한정 + 토크 필수 문구(공개 스펙 기준·추정치 표기 허용) + case11m | 완료 — 99 runs green, rubocop 0 offenses (03 "토크 필수화") |
+| 배포 | 오케스트레이터 | 라인 직접 검증(리뷰 재요청 없음 — 권고 흡수 선례) → 커밋 4e1de2f push → kamal deploy(25.2초) → 검증 | 성공 — 컨테이너 SHA 일치, 프록시 무중단, 공개 /up 200 |

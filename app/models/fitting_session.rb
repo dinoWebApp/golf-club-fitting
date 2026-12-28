@@ -2,6 +2,8 @@ class FittingSession < ApplicationRecord
   # Rails enum 대신 해시 상수 + inclusion 조합 — UI 단계에서 한국어 라벨 매핑을 위해 키/값 모두 보존
   BALL_FLIGHTS = { slice: "슬라이스", hook: "훅", fade: "페이드", draw: "드로우", straight: "스트레이트" }.freeze
   STATUSES = { pending: "대기", completed: "완료", failed: "실패" }.freeze
+  # INPUT-011 — 성별은 AI 피팅 도출 입력(여성용 경량 샤프트 등 판단). BALL_FLIGHTS 패턴 준용
+  GENDERS = { male: "남성", female: "여자" }.freeze
 
   has_many :club_fittings, dependent: :destroy
 
@@ -9,7 +11,7 @@ class FittingSession < ApplicationRecord
   normalizes :golfer_name, with: ->(name) { name.to_s.strip }
   validates :golfer_name, presence: true, length: { maximum: 20, message: "이름은 20자 이하로 입력해 주세요" }
   validates :height_cm, :weight_kg, :age,
-            :golf_experience_years, :handicap, :ball_flight,
+            :golf_experience_years, :handicap, :ball_flight, :gender,
             :driver_head_speed_mph, :ball_speed_mps, presence: true # INPUT-001
   validates :height_cm, numericality: { only_integer: true, greater_than_or_equal_to: 130,
                                         less_than_or_equal_to: 220,
@@ -27,6 +29,8 @@ class FittingSession < ApplicationRecord
                                        message: "G핸디는 -5.0~40.0 사이여야 합니다" } # INPUT-006
   validates :ball_flight, inclusion: { in: BALL_FLIGHTS.keys.map(&:to_s),
                                        message: "구질은 슬라이스/훅/페이드/드로우/스트레이트 중에서 선택해야 합니다" } # INPUT-007
+  validates :gender, inclusion: { in: GENDERS.keys.map(&:to_s),
+                                  message: "성별은 남성 또는 여자 중에서 선택해야 합니다" } # INPUT-011 enum 한정
   validates :driver_head_speed_mph, numericality: { greater_than_or_equal_to: 50,
                                                     less_than_or_equal_to: 150,
                                                     message: "헤드 스피드는 50~150mph 사이여야 합니다" } # INPUT-008 범위

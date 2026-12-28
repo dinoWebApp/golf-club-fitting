@@ -53,6 +53,7 @@ module FittingsHelper
   def summary_items(session)
     [
       session.golfer_name.presence || "이름 미입력",
+      "성별 #{FittingSession::GENDERS[session.gender.presence&.to_sym] || '미입력'}", # INPUT-011 — 기존 행 nil이면 nil.to_sym NoMethodError 방지(gender는 nullable 컬럼)
       "키 #{session.height_cm}cm",
       "몸무게 #{session.weight_kg}kg",
       "나이 #{session.age}세",

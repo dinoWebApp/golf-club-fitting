@@ -7,7 +7,7 @@ class FittingSessionTest < ActiveSupport::TestCase
       golfer_name: "홍길동",
       height_cm: 175, weight_kg: 75, age: 35,
       golf_experience_years: "3.5", handicap: "18.0",
-      ball_flight: "slice", driver_head_speed_mph: "95.0", ball_speed_mps: "70.0"
+      ball_flight: "slice", gender: "female", driver_head_speed_mph: "95.0", ball_speed_mps: "70.0"
     }
   end
 
@@ -18,8 +18,8 @@ class FittingSessionTest < ActiveSupport::TestCase
   end
 
   test "each required field nil fails with field error" do
-    required = %i[height_cm weight_kg age golf_experience_years handicap ball_flight driver_head_speed_mph
-                  ball_speed_mps]
+    required = %i[height_cm weight_kg age golf_experience_years handicap ball_flight gender
+                  driver_head_speed_mph ball_speed_mps]
     required.each do |field|
       attrs = valid_attributes.merge(field => nil)
       session = FittingSession.new(attrs)
@@ -121,6 +121,28 @@ class FittingSessionTest < ActiveSupport::TestCase
       assert_includes session.errors[:ball_flight],
                       "구질은 슬라이스/훅/페이드/드로우/스트레이트 중에서 선택해야 합니다"
     end
+  end
+
+  # INPUT-011: 성별 — 필수 + male/female 키만 허용, 한국어 라벨 매핑
+  test "gender nil and blank fail with presence message" do
+    [ nil, "" ].each do |v|
+      session = FittingSession.new(valid_attributes.merge(gender: v))
+      assert_not session.valid?, "성별 #{v.inspect}는 거부되어야 한다"
+      assert_includes session.errors[:gender], "필수 입력입니다"
+    end
+  end
+
+  test "gender accepts male and female keys with Korean label mapping" do
+    assert FittingSession.new(valid_attributes.merge(gender: "male")).valid?
+    assert FittingSession.new(valid_attributes.merge(gender: :female)).valid?
+    assert_equal "남성", FittingSession::GENDERS[:male]
+    assert_equal "여자", FittingSession::GENDERS[:female]
+  end
+
+  test "gender rejects values outside enum" do
+    session = FittingSession.new(valid_attributes.merge(gender: "other"))
+    assert_not session.valid?
+    assert_includes session.errors[:gender], "성별은 남성 또는 여자 중에서 선택해야 합니다"
   end
 
   # INPUT-008: 헤드 스피드 50~150, 0.1mph 단위

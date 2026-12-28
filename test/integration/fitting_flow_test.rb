@@ -248,13 +248,43 @@ class FittingFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "10.5"
   end
 
+  # INPUT-011 통합 — 성별 배지 표시(Phase 6 회귀 가드) + 누락 422
+  test "case26: creation with gender shows gender badge on show input summary" do
+    stub_generate_service(->(session) { session.update!(status: :completed); :success }) do
+      post fittings_path, params: { fitting_session: valid_params }
+    end
+
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "성별 여자"
+  end
+
+  test "case27: missing gender renders 422 with field error" do
+    post fittings_path, params: { fitting_session: valid_params.merge(gender: "") }
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "필수 입력입니다"
+  end
+
+  # Phase 6 BLOCKER 회귀 — 레거시 gender nil 행 렌더 시 예외 없이 "성별 미입력" 표시.
+  # 이 케이스 한정으로 검증을 우회해 nil gender 세션을 저장한다(nullable 컬럼 시뮬레이션).
+  test "case28: legacy session with nil gender renders without error showing 'gender not provided'" do
+    session = FittingSession.new(valid_params.except(:gender).merge(status: :completed, ai_model: "glm-5.3-flash"))
+    session.save(validate: false) # 검증 우회 — 레거시 nil gender 행 재현
+
+    get fitting_path(session)
+    assert_response :success
+    assert_includes response.body, "성별 미입력"
+  end
+
   private
 
   def valid_params
     {
       golfer_name: "테스트유저",
       height_cm: 175, weight_kg: 80, age: 35, golf_experience_years: "3.0",
-      handicap: "18.5", ball_flight: "slice", driver_head_speed_mph: "95.0", ball_speed_mps: "72.5"
+      handicap: "18.5", ball_flight: "slice", gender: "female",
+      driver_head_speed_mph: "95.0", ball_speed_mps: "72.5"
     }
   end
 

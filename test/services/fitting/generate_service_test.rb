@@ -255,6 +255,16 @@ module Fitting
       assert_includes user_msg, "볼 스피드"
     end
 
+    # INPUT-011 — 성별은 AI 피팅 도출 입력이므로 프롬프트에 라벨로 반드시 포함되어야 한다
+    test "case11n: user prompt includes session gender label (INPUT-011)" do
+      service = Fittings::GenerateService.new(@session)
+
+      user_msg = service.send(:user_message)
+
+      assert_includes user_msg, "성별"
+      assert_includes user_msg, "여자"
+    end
+
     test "case11j: system prompt mandates per-club torque/CPM/kick point keys with mandatory CPM (2026-12-26 확장)" do
       service = Fittings::GenerateService.new(@session)
 
@@ -275,7 +285,8 @@ module Fitting
       {
         golfer_name: "김철수",
         height_cm: 175, weight_kg: 80, age: 35, golf_experience_years: 3,
-        handicap: 18.5, ball_flight: "slice", driver_head_speed_mph: 95.0, ball_speed_mps: 72.5
+        handicap: 18.5, ball_flight: "slice", gender: "female",
+        driver_head_speed_mph: 95.0, ball_speed_mps: 72.5
       }
     end
 
